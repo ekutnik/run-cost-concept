@@ -20,8 +20,8 @@ If they disagree: spec for behaviour and copy, tokens for values, reference for 
 ## Workflow
 
 - Feature branch off `develop` → pull request into `develop`. Never commit directly to `develop` or `main`. Never merge `main` into `develop`.
-- One PR per step of section 8. **Stop after each PR and wait for review.** Don't start the next step early.
-- After a PR is approved and merged, open a release PR `develop` → `main`; `main` deploys to GitHub Pages.
+- One PR per chunk of section 8 that Eva sets (PR 2 covers steps 2–4). PRs are squash-merged. **Stop after each PR and wait for review.** Don't start the next chunk early.
+- Release only when Eva says: a release PR `develop` → `main`; `main` deploys to GitHub Pages.
 - Before opening a PR: `npm run check` passes (typecheck, lint, format, tests, build), and you have run the flow with the keyboard only.
 - PR description: what changed, how to try it, and screenshots at 360px and 1280px wide.
 - Commits: small, one idea each. The subject is a plain sentence saying what is now true, e.g. "Stop stays on the composer while a run is active".
