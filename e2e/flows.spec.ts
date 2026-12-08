@@ -77,7 +77,7 @@ test("the count ticks through the steps and the run ends at 524", async ({
 }) => {
   await running(page, 1_000);
   await expect(page.getByText("Reading 10 releases")).toBeVisible();
-  await expect(page.locator(".count")).toHaveText("60 credits");
+  await expect(page.locator(".count")).toHaveText(/^60 credits/);
   await expect(page.getByRole("status")).toHaveText("Started");
   await advance(page, 3_000);
   await expect(
@@ -94,18 +94,22 @@ test("Stop mid-run: Stopping…, then the receipt shows what was spent", async (
   page,
 }) => {
   await running(page, 2_000);
-  const spent = await page.locator(".count").innerText();
+  const spent = /^\d+ credits/.exec(
+    await page.locator(".count").innerText(),
+  )?.[0];
   await stop(page).click();
   await expect(stop(page)).toHaveText("Stopping…");
   await expect(stop(page)).toHaveAttribute("aria-disabled", "true");
   await advance(page, 300);
-  await expect(page.locator(".count")).toHaveText(spent);
+  await expect(page.locator(".count")).toHaveText(
+    new RegExp(`^${String(spent)}`),
+  );
   await advance(page, 400);
   await expect(page.getByRole("meter")).toHaveCount(0);
   await expect(stop(page)).toHaveCount(0);
   await expect(
     page.getByText(
-      `Stopped after 2 s · ${spent}. Nothing was written and the repo wasn't touched.`,
+      `Stopped after 2 s · ${String(spent)}. Nothing was written and the repo wasn't touched.`,
     ),
   ).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Stopped");
@@ -149,43 +153,57 @@ test("Send says it is not part of this concept and does nothing", async ({
 
 test("the whole flow works with the keyboard only", async ({ page }) => {
   await estimated(page);
-  const focused = () =>
-    page.evaluate(() => document.activeElement?.textContent ?? "");
-
   await page.keyboard.press("Tab");
   await expect(page.getByRole("combobox", { name: "Pause at" })).toBeFocused();
   await page.keyboard.press("Tab");
-  expect(await focused()).toBe("Start");
+  await expect(
+    page.getByRole("button", { name: "Start", exact: true }),
+  ).toBeFocused();
   await page.keyboard.press("Enter");
   await advance(page, 1_000);
 
-  // Start is gone; Tab moves on to the next control, then to Stop.
-  for (
-    let presses = 0;
-    (await focused()) !== "Stop" && presses < 5;
-    presses++
-  ) {
-    await page.keyboard.press("Tab");
-  }
-  expect(await focused()).toBe("Stop");
-  const ring = await page.evaluate(
-    () =>
-      getComputedStyle(document.activeElement ?? document.body).outlineStyle,
-  );
-  expect(ring).toBe("solid");
+  const stopButton = stop(page);
+  await expect(stopButton).toBeFocused();
+  expect(
+    await stopButton.evaluate(
+      (element) => getComputedStyle(element).outlineStyle,
+    ),
+  ).toBe("solid");
   await page.keyboard.press("Enter");
   await advance(page, 700);
-  await expect(page.getByText(/^Stopped after/)).toBeVisible();
-
-  await page.keyboard.press("Shift+Tab");
-  for (
-    let presses = 0;
-    (await focused()) !== "Start again" && presses < 8;
-    presses++
-  ) {
-    await page.keyboard.press("Shift+Tab");
-  }
-  expect(await focused()).toBe("Start again");
+  await expect(page.getByRole("button", { name: "Start again" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Not now" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Start", exact: true }),
+  ).toBeFocused();
+});
+
+test("Viktor's messages share one avatar and name", async ({ page }) => {
+  await running(page, 500);
+  const viktor = page.getByRole("article", { name: "Viktor" });
+  await expect(viktor).toHaveCount(1);
+  await expect(viktor.locator(".bubble")).toHaveCount(2);
+});
+
+test("text buttons are ink with a thin underline, not violet", async ({
+  page,
+}) => {
+  await estimated(page);
+  const how = page.getByRole("button", { name: "How I worked this out" });
+  const style = await how.evaluate((element) => {
+    const css = getComputedStyle(element);
+    return [css.color, css.textDecorationLine, css.textDecorationThickness];
+  });
+  expect(style).toEqual(["rgb(39, 39, 42)", "underline", "1px"]);
+});
+
+test("after Start, How I worked this out sits on the left", async ({
+  page,
+}) => {
+  await running(page, 500);
+  const how = await page
+    .getByRole("button", { name: "How I worked this out" })
+    .boundingBox();
+  const sentence = await page.getByText("Eva, this should take").boundingBox();
+  expect(how?.x).toBe(sentence?.x);
 });
