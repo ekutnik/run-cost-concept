@@ -105,7 +105,10 @@ export const COMPOSER = {
   model: "Smart",
   balancedModel: "Balanced",
   send: "Send",
-  sendNote: "Not part of this concept",
+  /** The tooltip on Send and on the model label: neither does anything here. */
+  notInConcept: "Not part of this concept",
+  /** Spec 5.10: under the composer when Send or Enter is pressed. */
+  unavailable: "Sending a message isn't part of this concept.",
 } as const;
 
 /** Spec 5.4: the status strip and the meter. */

@@ -405,10 +405,15 @@ button {
     --dock-height: calc(
       var(--space-16) + 2px + var(--control-height) + 2 * var(--space-6) +
         var(--meter-height) + 3 * var(--space-12) + var(--text-body) *
-        var(--leading) + var(--control-height)
+        var(--leading) + var(--control-height) + var(--note-height, 0px)
     );
 
     padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
+  }
+
+  /* The send note, when shown, adds a line to the pinned composer. */
+  .layout:has(.send-note:not(:empty)) {
+    --note-height: calc(var(--space-8) + var(--text-small) * var(--leading));
   }
 
   .job--active .composer-dock {
@@ -571,6 +576,8 @@ button {
   gap: var(--space-4);
   font-size: var(--text-small);
   font-weight: var(--weight-medium);
+  /* The model can't be changed here: say so on hover, as Send does. */
+  cursor: not-allowed;
 }
 
 .send {
@@ -581,8 +588,9 @@ button {
   height: var(--control-height);
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--ink);
-  color: var(--bg);
+  /* Looks unavailable: sending isn't part of the concept (spec 5.10). */
+  background: var(--line);
+  color: var(--quiet);
 }
 
 .send[aria-disabled="true"] {
