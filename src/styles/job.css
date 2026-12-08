@@ -323,23 +323,23 @@ button {
   align-items: center;
   gap: var(--space-8);
   min-height: var(--control-height);
-  margin-right: var(--space-16);
 }
 
-/* Violet dots, so the endings stand out: a ring, and a dot when chosen. */
+/* A grey ring; the chosen ending is violet, ring and dot. */
 .radio input {
   flex: none;
   width: var(--space-16);
   height: var(--space-16);
   margin: 0;
   padding: 2px;
-  border: 2px solid var(--violet);
+  border: 2px solid var(--quiet);
   border-radius: 50%;
   appearance: none;
   background-clip: content-box;
 }
 
 .radio input:checked {
+  border-color: var(--violet);
   background-color: var(--violet);
 }
 

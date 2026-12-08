@@ -210,13 +210,16 @@ test.describe("the composer is never a dead end", () => {
   });
 });
 
-test("the endings' radios are violet, ring and dot", async ({ page }) => {
+test("only the chosen ending's radio is violet", async ({ page }) => {
   await estimated(page);
   const violet = "rgb(133, 84, 253)";
   const chosen = page.getByRole("radio", { name: /^Under the estimate/ });
   const other = page.getByRole("radio", { name: "Fails" });
   await expect(chosen).toHaveCSS("border-top-color", violet);
   await expect(chosen).toHaveCSS("background-color", violet);
-  await expect(other).toHaveCSS("border-top-color", violet);
+  await expect(other).toHaveCSS("border-top-color", "rgb(99, 99, 108)");
   await expect(other).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await other.check();
+  await expect(other).toHaveCSS("border-top-color", violet);
+  await expect(chosen).toHaveCSS("border-top-color", "rgb(99, 99, 108)");
 });
