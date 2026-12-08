@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { advance, estimated, open, running } from "./run";
+import { advance, estimated, open, running, CUE } from "./run";
 
 const stop = (page: import("@playwright/test").Page) =>
   page.getByRole("button", { name: /^(Stop|Stopping…)$/ });
@@ -87,7 +87,7 @@ test("the count ticks through the steps and the run ends at 524", async ({
   await expect(page.getByText("Writing CHANGELOG.md")).toBeVisible();
   await advance(page, 3_000);
   await expect(stop(page)).toHaveCount(0);
-  await expect(page.getByRole("status")).toHaveText("Done");
+  await expect(page.getByRole("status")).toHaveText(`Done. ${CUE}`);
 });
 
 test("Stop mid-run: Stopping…, then the receipt shows what was spent", async ({
@@ -112,7 +112,7 @@ test("Stop mid-run: Stopping…, then the receipt shows what was spent", async (
       `Stopped after 2 s · ${String(spent)}. Nothing was written and the repo wasn't touched.`,
     ),
   ).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Stopped");
+  await expect(page.getByRole("status")).toHaveText(`Stopped. ${CUE}`);
 
   await page.getByRole("button", { name: "Start again" }).click();
   await expect(page.getByRole("button", { name: "Not now" })).toBeVisible();
@@ -211,6 +211,6 @@ test("after Start, How I worked this out sits on the left", async ({
 test("the problem panel ends by saying how to try it", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".problem > :last-child")).toHaveText(
-    "Press Start to try it. The demo controls under the job choose how the run ends.",
+    "Press Start to try it. The demo controls under the message box choose how the run ends.",
   );
 });

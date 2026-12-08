@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { advance, ending, ENDING, estimated, open } from "./run";
+import { advance, ending, ENDING, estimated, open, CUE } from "./run";
 
 const RANGE = "700–\u20601,200";
 const receipt = (page: Page) => page.locator(".receipt-line");
@@ -19,7 +19,7 @@ test.describe("done, under the estimate (5.6)", () => {
       `524 credits under the ${RANGE} estimate`,
     );
     await expect(receipt(page).locator("svg")).toHaveCount(1);
-    await expect(live(page)).toHaveText("Done");
+    await expect(live(page)).toHaveText(`Done. ${CUE}`);
 
     const details = page.getByRole("button", { name: "Details" });
     const breakdown = page.getByText("Viktor 226 · Subagents 298 · 7,529 left");
@@ -29,7 +29,7 @@ test.describe("done, under the estimate (5.6)", () => {
     await expect(breakdown).toBeVisible();
   });
 
-  test("Use Balanced confirms in place, and the composer says Balanced until Reset", async ({
+  test("Use Balanced confirms in place, and the composer says Balanced until Run again", async ({
     page,
   }) => {
     await ending(page, "under");
@@ -41,12 +41,14 @@ test.describe("done, under the estimate (5.6)", () => {
     await page
       .getByRole("button", { name: "Use Balanced for this job" })
       .click();
-    await expect(page.getByText("This job now uses Balanced.")).toBeVisible();
+    await expect(
+      page.getByText("This job will use Balanced from its next run."),
+    ).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Use Balanced for this job" }),
     ).toHaveCount(0);
     await expect(model).toHaveText("Balanced");
-    await page.getByRole("button", { name: "Reset" }).click();
+    await page.getByRole("button", { name: "Run again" }).click();
     await expect(model).toHaveText("Smart");
   });
 });
@@ -128,7 +130,7 @@ test.describe("paused at the limit (5.8)", () => {
     await expect(receipt(page)).toHaveText(
       "Stopped at 1,500 credits. Nothing was written.",
     );
-    await expect(live(page)).toHaveText("Stopped");
+    await expect(live(page)).toHaveText(`Stopped. ${CUE}`);
     await expect(
       page.getByRole("button", { name: "Start again" }),
     ).toBeVisible();
@@ -155,20 +157,20 @@ test("failed (5.9): the receipt, and Try again", async ({ page }) => {
   await expect(receipt(page)).toHaveText(
     "Couldn't finish · 210 credits. GitHub stopped answering after 2 min. Nothing was written.",
   );
-  await expect(live(page)).toHaveText("Couldn't finish");
+  await expect(live(page)).toHaveText(`Couldn't finish. ${CUE}`);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("button", { name: "Not now" })).toBeVisible();
 });
 
 test.describe("demo controls (5.10)", () => {
-  test("are labelled, default to what really happened, and reset", async ({
+  test("are labelled, default to what really happened, and run again", async ({
     page,
   }) => {
     await estimated(page);
     const demo = page.getByRole("region", { name: "Demo controls" });
     await expect(
       demo.getByText(
-        "Not part of the proposal. The run is scripted and runs faster than real time.",
+        "Not part of the proposal. The run is scripted and faster than real time.",
       ),
     ).toBeVisible();
     await expect(
@@ -179,7 +181,7 @@ test.describe("demo controls (5.10)", () => {
     await page.getByRole("combobox", { name: "Pause at" }).selectOption("2000");
     await page.getByRole("button", { name: "Start", exact: true }).click();
     await advance(page, 2_000);
-    await page.getByRole("button", { name: "Reset" }).click();
+    await page.getByRole("button", { name: "Run again" }).click();
     await expect(
       page.getByRole("heading", { name: "CHANGELOG for planning-poker" }),
     ).toBeFocused();

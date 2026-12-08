@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIO, type Outcome } from "./scenario";
 import {
+  hasEnded,
   initialState,
   milestoneOf,
   reduce,
@@ -55,6 +56,7 @@ describe("estimating", () => {
       outcome: "under",
       limit: 1_500,
       balanced: false,
+      sendNote: false,
       run: { status: "estimating", startedAt: T0 },
     });
   });
@@ -289,6 +291,7 @@ describe("after the run", () => {
       outcome: "under",
       limit: 2_000,
       balanced: false,
+      sendNote: false,
       run: { status: "estimated", declined: false },
     });
   });
@@ -345,10 +348,54 @@ describe("reset", () => {
         outcome: "limit",
         limit: 1_500,
         balanced: false,
+        sendNote: false,
         run: { status: "estimating", startedAt: T0 + 50_000 },
       });
     },
   );
+});
+
+describe("hasEnded", () => {
+  it.each(Object.entries(SAMPLES))("%s", (status, sample) => {
+    expect(hasEnded(sample().run)).toBe(
+      ["done", "stopped", "failed"].includes(status),
+    );
+  });
+});
+
+describe("the send note", () => {
+  const send: RunEvent = { type: "send" };
+  const typed: RunEvent = { type: "typed" };
+
+  it.each(Object.entries(SAMPLES))(
+    "appears on Send in %s, leaving the run alone",
+    (_, sample) => {
+      const state = sample();
+      const sent = reduce(state, send);
+      expect(sent.sendNote).toBe(true);
+      expect(sent.run).toBe(state.run);
+      expect(reduce(sent, send)).toBe(sent);
+    },
+  );
+
+  it("goes on the next keystroke", () => {
+    const sent = play([send]);
+    expect(reduce(sent, typed).sendNote).toBe(false);
+    const quiet = initialState(T0);
+    expect(reduce(quiet, typed)).toBe(quiet);
+  });
+
+  it("goes when a run starts, and stays through other changes", () => {
+    const sent = play([ready, send]);
+    expect(reduce(sent, start).sendNote).toBe(false);
+    expect(
+      play([tick(50)], { ...running("under"), sendNote: true }).sendNote,
+    ).toBe(true);
+  });
+
+  it("goes on Run again", () => {
+    expect(play([send, { type: "reset", at: T0 }]).sendNote).toBe(false);
+  });
 });
 
 describe("illegal events change nothing", () => {

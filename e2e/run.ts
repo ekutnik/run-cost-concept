@@ -88,6 +88,9 @@ export async function running(page: Page, ms = 3_000): Promise<void> {
   await advance(page, ms);
 }
 
+/** The demo controls' cue once a run has ended (spec 5.10). */
+export const CUE = "That's one ending. Choose another and run again.";
+
 /** The demo controls' labels for each ending. */
 export const ENDING = {
   under: "Under the estimate (what really happened)",
