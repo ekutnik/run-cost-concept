@@ -207,3 +207,10 @@ test("after Start, How I worked this out sits on the left", async ({
   const sentence = await page.getByText("Eva, this should take").boundingBox();
   expect(how?.x).toBe(sentence?.x);
 });
+
+test("the problem panel ends by saying how to try it", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator(".problem > :last-child")).toHaveText(
+    "Press Start to try it. The demo controls under the job choose how the run ends.",
+  );
+});

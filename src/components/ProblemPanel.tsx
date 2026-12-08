@@ -14,6 +14,7 @@ export function ProblemPanel() {
         ))}
       </ul>
       <p>{PROBLEM.insight}</p>
+      <p>{PROBLEM.tryIt}</p>
     </section>
   );
 }
