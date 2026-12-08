@@ -1,14 +1,5 @@
-import { PROBLEM, type RichText } from "../copy";
-
-function Rich({ text }: { readonly text: RichText }) {
-  return text.map((part) =>
-    typeof part === "string" ? (
-      part
-    ) : (
-      <strong key={part.strong}>{part.strong}</strong>
-    ),
-  );
-}
+import { PROBLEM } from "../copy";
+import { Rich } from "./Rich";
 
 export function ProblemPanel() {
   return (
