@@ -67,9 +67,13 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
     await advance(page, 700);
   },
   failed: (page) => ending(page, "fails"),
-  "after Reset": async (page) => {
+  "the send note shown": async (page) => {
+    await estimated(page);
+    await page.getByRole("button", { name: "Send" }).click({ force: true });
+  },
+  "after Run again": async (page) => {
     await running(page);
-    await page.getByRole("button", { name: "Reset" }).click();
+    await page.getByRole("button", { name: "Run again" }).click();
   },
 };
 

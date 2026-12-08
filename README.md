@@ -45,7 +45,7 @@ Show the estimate and the running count to half of new workspaces for two weeks.
 - **A model picker in the estimate.** The model already lives in Viktor's message box.
 - **Dollars.** Viktor speaks in credits, so the concept does too.
 - **A dark theme.** I have only seen Viktor in light, and I didn't want to guess.
-- **A real backend.** The run is scripted. The demo controls under the job choose how it ends.
+- **A real backend.** The run is scripted. The demo controls under the message box choose how it ends.
 
 ## An open question
 

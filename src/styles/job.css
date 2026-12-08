@@ -258,15 +258,32 @@ button {
   align-self: flex-start;
 }
 
-/* Demo controls: below the job, boxed off from the proposal. */
+/*
+ * Demo controls (spec 5.10): a compact bar right under the composer, boxed
+ * off from the proposal. The endings sit in a row that wraps.
+ */
 .demo {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-12);
-  padding: var(--space-16);
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
+}
+
+.demo p {
+  margin: 0;
+}
+
+.demo-cue {
+  color: var(--ink);
+}
+
+.demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-8);
 }
 
 .demo h2 {
@@ -275,34 +292,65 @@ button {
   font-weight: var(--weight-strong);
 }
 
-.demo p {
-  margin: 0;
+.demo-row > button {
+  flex: none;
 }
 
-.demo fieldset {
+.demo-row {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-16);
+}
+
+/* The endings take the row; Run again keeps its place at the end of it. */
+.demo fieldset {
+  flex: 1 1 20rem;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+/* Floated, so the legend leads the row of endings instead of sitting above. */
 .demo legend {
-  margin-bottom: var(--space-4);
+  float: left;
+  margin-right: var(--space-16);
   padding: 0;
   font-weight: var(--weight-medium);
+  line-height: var(--control-height);
 }
 
 .radio {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-8);
   min-height: var(--control-height);
+  margin-right: var(--space-16);
 }
 
+/* Violet dots, so the endings stand out: a ring, and a dot when chosen. */
 .radio input {
+  flex: none;
+  width: var(--space-16);
+  height: var(--space-16);
   margin: 0;
-  accent-color: var(--ink);
+  padding: 2px;
+  border: 2px solid var(--violet);
+  border-radius: 50%;
+  appearance: none;
+  background-clip: content-box;
+}
+
+.radio input:checked {
+  background-color: var(--violet);
+}
+
+/* Forced colours drop backgrounds, so the browser draws the radios there. */
+@media (forced-colors: active) {
+  .radio input {
+    appearance: auto;
+  }
 }
 
 .job-title:focus {
@@ -320,6 +368,53 @@ button {
 }
 
 /*
+ * The composer and the demo controls. In one column the wrapper steps aside,
+ * so only the composer sticks or pins and the bar follows it. In two
+ * columns the composer and the bar stick together, so the bar is always in
+ * view (spec 5.10).
+ */
+.composer-area {
+  display: contents;
+}
+
+/*
+ * Closer to the composer than the job's 24px gap. It stops at the dock's
+ * edge: the sticky dock's padding would cover the bar's top border.
+ */
+.composer-area > .demo {
+  margin-top: calc(var(--space-12) - var(--space-24));
+}
+
+@media (min-width: 60rem) {
+  .composer-area {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-bottom: var(--space-16);
+    background: var(--bg);
+  }
+
+  .composer-area .composer-dock {
+    position: static;
+    padding-bottom: var(--space-12);
+  }
+
+  .composer-area > .demo {
+    margin-top: 0;
+  }
+}
+
+/* "Sending a message isn't part of this concept." Empty until Send. */
+.send-note:not(:empty) {
+  margin: var(--space-8) 0 0;
+}
+
+.send-note:empty {
+  margin: 0;
+}
+
+/*
  * One column, run active: pinned to the bottom of the screen, so the count
  * and Stop stay in view even above the job. The job keeps the composer's
  * height as bottom padding, so nothing is covered. The height is the sum of
@@ -330,10 +425,15 @@ button {
     --dock-height: calc(
       var(--space-16) + 2px + var(--control-height) + 2 * var(--space-6) +
         var(--meter-height) + 3 * var(--space-12) + var(--text-body) *
-        var(--leading) + var(--control-height)
+        var(--leading) + var(--control-height) + var(--note-height, 0px)
     );
 
     padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
+  }
+
+  /* The send note, when shown, adds a line to the pinned composer. */
+  .layout:has(.send-note:not(:empty)) {
+    --note-height: calc(var(--space-8) + var(--text-small) * var(--leading));
   }
 
   .job--active .composer-dock {
@@ -496,6 +596,8 @@ button {
   gap: var(--space-4);
   font-size: var(--text-small);
   font-weight: var(--weight-medium);
+  /* The model can't be changed here: say so on hover, as Send does. */
+  cursor: not-allowed;
 }
 
 .send {
@@ -506,8 +608,9 @@ button {
   height: var(--control-height);
   border: 0;
   border-radius: var(--radius-control);
-  background: var(--ink);
-  color: var(--bg);
+  /* Looks unavailable: sending isn't part of the concept (spec 5.10). */
+  background: var(--line);
+  color: var(--quiet);
 }
 
 .send[aria-disabled="true"] {

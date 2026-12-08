@@ -61,7 +61,7 @@ export const PROBLEM: {
   insight:
     "Viktor already has the estimate, the count per run and a cheaper preset for routine work. This concept puts them in the job: an estimate before it starts, a running count with Stop always in view, a pause at a limit you set, and a receipt that shows how to spend less next time.",
   tryIt:
-    "Press Start to try it. The demo controls under the job choose how the run ends.",
+    "Press Start to try it. The demo controls under the message box choose how the run ends.",
 };
 
 /** Spec 5.1: the job and my message. */
@@ -105,7 +105,10 @@ export const COMPOSER = {
   model: "Smart",
   balancedModel: "Balanced",
   send: "Send",
-  sendNote: "Not part of this concept",
+  /** The tooltip on Send and on the model label: neither does anything here. */
+  notInConcept: "Not part of this concept",
+  /** Spec 5.10: under the composer when Send or Enter is pressed. */
+  unavailable: "Sending a message isn't part of this concept.",
 } as const;
 
 /** Spec 5.4: the status strip and the meter. */
@@ -157,7 +160,7 @@ export const DONE = {
     " for routine work like this.",
   ] satisfies RichText,
   useBalanced: "Use Balanced for this job",
-  balanced: "This job now uses Balanced.",
+  balanced: "This job will use Balanced from its next run.",
 } as const;
 
 /** Spec 5.6–5.8: the receipt line when the run is done. */
@@ -194,16 +197,19 @@ export const FAILED = {
   tryAgain: "Try again",
 } as const;
 
-/** Spec 5.10: the demo controls, below the job. */
+/** Spec 5.10: the demo controls, a bar under the composer. */
 export const DEMO: {
   readonly heading: string;
   readonly note: string;
+  readonly cue: string;
   readonly legend: string;
   readonly outcomes: Readonly<Record<Outcome, string>>;
-  readonly reset: string;
+  readonly runAgain: string;
 } = {
   heading: "Demo controls",
-  note: "Not part of the proposal. The run is scripted and runs faster than real time.",
+  note: "Not part of the proposal. The run is scripted and faster than real time.",
+  /** Once a run has ended, until the next one starts. */
+  cue: "That's one ending. Choose another and run again.",
   legend: "How the run ends",
   outcomes: {
     under: "Under the estimate (what really happened)",
@@ -211,10 +217,13 @@ export const DEMO: {
     limit: "Reaches the limit",
     fails: "Fails",
   },
-  reset: "Reset",
+  runAgain: "Run again",
 };
 
-/** Spec 5.4: what the live region says, milestones only. */
+/**
+ * Spec 5.4: what the live region says, milestones only. An ending is
+ * followed by the demo controls' cue (spec 5.10).
+ */
 export function announcement(milestone: Milestone): string {
   switch (milestone.kind) {
     case "started":
@@ -224,10 +233,10 @@ export function announcement(milestone: Milestone): string {
     case "paused":
       return `Paused at ${credits(milestone.credits)} credits`;
     case "done":
-      return "Done";
+      return `Done. ${DEMO.cue}`;
     case "stopped":
-      return "Stopped";
+      return `Stopped. ${DEMO.cue}`;
     case "failed":
-      return "Couldn't finish";
+      return `Couldn't finish. ${DEMO.cue}`;
   }
 }
