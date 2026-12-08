@@ -18,6 +18,9 @@ const illustrative = (value: number): Figure => ({
 /** How the demo run ends: the demo controls' choice (spec 5.10). */
 export type Outcome = "under" | "over" | "limit" | "fails";
 
+/** The endings, in the demo controls' order; the first is the default. */
+export const OUTCOMES: readonly Outcome[] = ["under", "over", "limit", "fails"];
+
 export const SCENARIO = {
   /** The first night, as the problem panel tells it. */
   firstNight: {
