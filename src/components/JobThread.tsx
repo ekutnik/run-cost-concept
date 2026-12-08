@@ -16,6 +16,7 @@ import { Estimate } from "./Estimate";
 import { FocusHandoff } from "./focus";
 import { Bubble, StatusLine, UserMessage, ViktorMessage } from "./Message";
 import { PausedMessage } from "./PausedMessage";
+import { useRevealNew } from "./reveal";
 import { DoneReceipt, FailedReceipt, StoppedReceipt } from "./Receipts";
 import { isActive } from "./RunStrip";
 
@@ -129,10 +130,14 @@ export function JobThread({
   const milestone = milestoneOf(state.run);
   // Spec section 7: after Run again, focus goes to the job heading.
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Spec section 7: new messages are never hidden.
+  const jobRef = useRef<HTMLElement>(null);
+  useRevealNew(jobRef);
 
   return (
     <FocusHandoff>
       <section
+        ref={jobRef}
         className={isActive(state.run) ? "job job--active" : "job"}
         aria-labelledby="job-heading"
       >

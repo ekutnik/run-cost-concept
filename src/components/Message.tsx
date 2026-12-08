@@ -10,9 +10,13 @@ export function UserMessage({ children }: { readonly children: ReactNode }) {
   );
 }
 
-/** One of Viktor's bubbles. */
+/** One of Viktor's bubbles. Shown in full when it appears (see reveal.ts). */
 export function Bubble({ children }: { readonly children: ReactNode }) {
-  return <div className="bubble">{children}</div>;
+  return (
+    <div className="bubble" data-reveal="">
+      {children}
+    </div>
+  );
 }
 
 /** Viktor's grey status line, in place of a bubble while it works. */

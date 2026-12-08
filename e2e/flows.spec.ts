@@ -21,7 +21,7 @@ test("the estimate is one sentence with the limit inside it", async ({
 }) => {
   await estimated(page);
   await expect(
-    page.getByText("Eva, this should take 700–⁠1,200 credits of your 8,053."),
+    page.getByText("Eva, this should take 700 –⁠ 1,200 credits of your 8,053."),
   ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Pause at" })).toHaveValue(
     "1500",

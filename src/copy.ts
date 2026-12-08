@@ -197,7 +197,7 @@ export const FAILED = {
   tryAgain: "Try again",
 } as const;
 
-/** Spec 5.10: the demo controls, a bar under the composer. */
+/** Spec 5.10: the demo controls, a two-row bar under the composer. */
 export const DEMO: {
   readonly heading: string;
   readonly note: string;
@@ -207,12 +207,12 @@ export const DEMO: {
   readonly runAgain: string;
 } = {
   heading: "Demo controls",
-  note: "Not part of the proposal. The run is scripted and faster than real time.",
-  /** Once a run has ended, until the next one starts. */
+  note: "Not part of the proposal. Scripted and faster than real time.",
+  /** In place of the note once a run has ended, until the estimate is back. */
   cue: "That's one ending. Choose another and run again.",
   legend: "How the run ends",
   outcomes: {
-    under: "Under the estimate (what really happened)",
+    under: "Under the estimate (real)",
     over: "Over the estimate",
     limit: "Reaches the limit",
     fails: "Fails",

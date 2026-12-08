@@ -48,7 +48,9 @@ export function PausedMessage({
           </div>
           <p className="quiet small">{PAUSED.waiting}</p>
           {waitingSince !== null && (
-            <p className="quiet small">{PAUSED.since(waitingSince)}</p>
+            <p className="quiet small" data-reveal="">
+              {PAUSED.since(waitingSince)}
+            </p>
           )}
         </>
       )}

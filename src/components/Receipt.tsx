@@ -14,7 +14,10 @@ interface ReceiptProps {
   readonly children?: ReactNode;
 }
 
-/** Spec 5.6: every ending is one quiet line under Viktor's last message. */
+/**
+ * Spec 5.6: every ending is one quiet line under Viktor's last message,
+ * shown in full when it appears (see reveal.ts).
+ */
 export function Receipt({
   check = false,
   lead,
@@ -25,7 +28,10 @@ export function Receipt({
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   return (
-    <div className={check ? "receipt receipt--check" : "receipt"}>
+    <div
+      className={check ? "receipt receipt--check" : "receipt"}
+      data-reveal=""
+    >
       <p className="receipt-line">
         {check && <CheckIcon />}
         <strong>{lead}</strong> {detail}

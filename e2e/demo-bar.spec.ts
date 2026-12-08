@@ -1,10 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 import { advance, CUE, ending, estimated, open, running } from "./run";
 
-/** Spec v9: the demo bar, its cue, and the composer that is never a dead end. */
+/** Spec 5.10: the demo bar, its cue, and the composer that is never a dead end. */
 
 const bar = (page: Page) => page.getByRole("region", { name: "Demo controls" });
 const cue = (page: Page) => page.getByText(CUE, { exact: true });
+const barNote = (page: Page) =>
+  page.getByText(
+    "Not part of the proposal. Scripted and faster than real time.",
+    { exact: true },
+  );
 const note = (page: Page) =>
   page.getByText("Sending a message isn't part of this concept.", {
     exact: true,
@@ -81,20 +86,54 @@ test("the bar sits right under the composer, endings in one group", async ({
   expect(new Set(tops).size).toBeLessThan(tops.length);
 });
 
+test("at 1280 the bar is two rows, about 96px tall, its legend unseen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await estimated(page);
+  const box = await bar(page).boundingBox();
+  expect(box?.height ?? Infinity).toBeLessThanOrEqual(96);
+  // Row 1: the heading and the note side by side.
+  const heading = await bar(page).getByRole("heading").boundingBox();
+  const note = await barNote(page).boundingBox();
+  expect(Math.abs((heading?.y ?? 0) - (note?.y ?? 100))).toBeLessThan(8);
+  // Row 2: every ending and Run again on one line.
+  const tops = await bar(page)
+    .locator("input[type=radio], button")
+    .evaluateAll((controls) =>
+      controls.map((control) => {
+        const box = control.getBoundingClientRect();
+        return Math.round(box.top + box.height / 2);
+      }),
+    );
+  expect(new Set(tops).size).toBe(1);
+  // The legend still names the group for screen readers, but isn't shown.
+  const legend = bar(page).locator("legend");
+  await expect(legend).toHaveText("How the run ends");
+  expect((await legend.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
+});
+
 test.describe("the cue", () => {
-  test("appears at the top of the bar once a run ends, and goes when one starts", async ({
+  test("takes the note's place once a run ends; the note returns with the estimate", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await ending(page, "fails", 5_000);
     await expect(cue(page)).toHaveCount(0);
+    await expect(barNote(page)).toBeVisible();
+    const before = (await bar(page).boundingBox())?.height;
     await advance(page, 6_000);
     await expect(cue(page)).toBeVisible();
-    await expect(bar(page).locator(":scope > :first-child")).toHaveText(CUE);
+    await expect(barNote(page)).toHaveCount(0);
+    // Beside the heading, and the bar doesn't grow.
+    const heading = await bar(page).getByRole("heading").boundingBox();
+    const shown = await cue(page).boundingBox();
+    expect(Math.abs((heading?.y ?? 0) - (shown?.y ?? 100))).toBeLessThan(8);
+    expect((await bar(page).boundingBox())?.height).toBe(before);
 
     await button(page, "Run again").click();
-    await advance(page, 1_600);
-    await button(page, "Start").click();
     await expect(cue(page)).toHaveCount(0);
+    await expect(barNote(page)).toBeVisible();
   });
 
   test("follows a stop as well as an ending", async ({ page }) => {
@@ -103,8 +142,8 @@ test.describe("the cue", () => {
     await advance(page, 700);
     await expect(cue(page)).toBeVisible();
     await button(page, "Start again").click();
-    await button(page, "Start").click();
     await expect(cue(page)).toHaveCount(0);
+    await expect(barNote(page)).toBeVisible();
   });
 });
 
@@ -171,13 +210,16 @@ test.describe("the composer is never a dead end", () => {
   });
 });
 
-test("the endings' radios are violet, ring and dot", async ({ page }) => {
+test("only the chosen ending's radio is violet", async ({ page }) => {
   await estimated(page);
   const violet = "rgb(133, 84, 253)";
   const chosen = page.getByRole("radio", { name: /^Under the estimate/ });
   const other = page.getByRole("radio", { name: "Fails" });
   await expect(chosen).toHaveCSS("border-top-color", violet);
   await expect(chosen).toHaveCSS("background-color", violet);
-  await expect(other).toHaveCSS("border-top-color", violet);
+  await expect(other).toHaveCSS("border-top-color", "rgb(99, 99, 108)");
   await expect(other).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await other.check();
+  await expect(other).toHaveCSS("border-top-color", violet);
+  await expect(chosen).toHaveCSS("border-top-color", "rgb(99, 99, 108)");
 });
