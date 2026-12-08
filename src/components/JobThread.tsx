@@ -1,6 +1,7 @@
-import type { Dispatch, RefObject } from "react";
+import { useRef, type Dispatch } from "react";
 import { announcement, ESTIMATING, JOB, onIt } from "../copy";
 import {
+  hasEnded,
   milestoneOf,
   pausedAtOf,
   type Run,
@@ -9,6 +10,7 @@ import {
   type State,
 } from "../run/state";
 import { Composer } from "./Composer";
+import { DemoControls } from "./DemoControls";
 import { DoneMessage } from "./DoneMessage";
 import { Estimate } from "./Estimate";
 import { FocusHandoff } from "./focus";
@@ -113,18 +115,20 @@ function ViktorTurn({
   );
 }
 
-/** The job: its title, the thread, the live region and the composer. */
+/**
+ * The job: its title, the thread, the live region, the composer and, under
+ * it, the demo controls.
+ */
 export function JobThread({
   state,
   dispatch,
-  headingRef,
 }: {
   readonly state: State;
   readonly dispatch: Dispatch<RunEvent>;
-  /** The job heading: where focus goes after Reset. */
-  readonly headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const milestone = milestoneOf(state.run);
+  // Spec section 7: after Run again, focus goes to the job heading.
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   return (
     <FocusHandoff>
@@ -147,11 +151,23 @@ export function JobThread({
         <p className="visually-hidden" role="status">
           {milestone && announcement(milestone)}
         </p>
-        <Composer
-          run={state.run}
-          balanced={state.balanced}
-          dispatch={dispatch}
-        />
+        <div className="composer-area">
+          <Composer
+            run={state.run}
+            balanced={state.balanced}
+            sendNote={state.sendNote}
+            dispatch={dispatch}
+          />
+          <DemoControls
+            outcome={state.outcome}
+            ended={hasEnded(state.run)}
+            dispatch={dispatch}
+            onRunAgain={() => {
+              dispatch({ type: "reset", at: Date.now() });
+              headingRef.current?.focus();
+            }}
+          />
+        </div>
       </section>
     </FocusHandoff>
   );

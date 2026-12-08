@@ -51,15 +51,8 @@ body {
 @media (min-width: 60rem) {
   .layout {
     grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-    /* The job sets the first row; the demo controls sit right under it. */
-    grid-template-rows: auto 1fr;
     align-items: start;
     padding: var(--space-32);
-  }
-
-  /* Beside both the job and the demo controls under it. */
-  .problem {
-    grid-row: 1 / span 2;
   }
 }
 

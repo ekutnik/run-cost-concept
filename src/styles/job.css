@@ -258,15 +258,32 @@ button {
   align-self: flex-start;
 }
 
-/* Demo controls: below the job, boxed off from the proposal. */
+/*
+ * Demo controls (spec 5.10): a compact bar right under the composer, boxed
+ * off from the proposal. The endings sit in a row that wraps.
+ */
 .demo {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-12);
-  padding: var(--space-16);
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
+}
+
+.demo p {
+  margin: 0;
+}
+
+.demo-cue {
+  color: var(--ink);
+}
+
+.demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-8);
 }
 
 .demo h2 {
@@ -275,26 +292,37 @@ button {
   font-weight: var(--weight-strong);
 }
 
-.demo p {
-  margin: 0;
+.demo-row > button {
+  flex: none;
 }
 
-.demo fieldset {
+.demo-row {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-16);
+}
+
+/* The endings take the row; Run again keeps its place at the end of it. */
+.demo fieldset {
+  flex: 1 1 20rem;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+/* Floated, so the legend leads the row of endings instead of sitting above. */
 .demo legend {
-  margin-bottom: var(--space-4);
+  float: left;
+  margin-right: var(--space-16);
   padding: 0;
   font-weight: var(--weight-medium);
+  line-height: var(--control-height);
 }
 
 .radio {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-8);
   min-height: var(--control-height);
@@ -317,6 +345,53 @@ button {
   margin-top: auto;
   padding-bottom: var(--space-16);
   background: var(--bg);
+}
+
+/*
+ * The composer and the demo controls. In one column the wrapper steps aside,
+ * so only the composer sticks or pins and the bar follows it. In two
+ * columns the composer and the bar stick together, so the bar is always in
+ * view (spec 5.10).
+ */
+.composer-area {
+  display: contents;
+}
+
+/*
+ * Closer to the composer than the job's 24px gap. It stops at the dock's
+ * edge: the sticky dock's padding would cover the bar's top border.
+ */
+.composer-area > .demo {
+  margin-top: calc(var(--space-12) - var(--space-24));
+}
+
+@media (min-width: 60rem) {
+  .composer-area {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-bottom: var(--space-16);
+    background: var(--bg);
+  }
+
+  .composer-area .composer-dock {
+    position: static;
+    padding-bottom: var(--space-12);
+  }
+
+  .composer-area > .demo {
+    margin-top: 0;
+  }
+}
+
+/* "Sending a message isn't part of this concept." Empty until Send. */
+.send-note:not(:empty) {
+  margin: var(--space-8) 0 0;
+}
+
+.send-note:empty {
+  margin: 0;
 }
 
 /*

@@ -194,16 +194,19 @@ export const FAILED = {
   tryAgain: "Try again",
 } as const;
 
-/** Spec 5.10: the demo controls, below the job. */
+/** Spec 5.10: the demo controls, a bar under the composer. */
 export const DEMO: {
   readonly heading: string;
   readonly note: string;
+  readonly cue: string;
   readonly legend: string;
   readonly outcomes: Readonly<Record<Outcome, string>>;
-  readonly reset: string;
+  readonly runAgain: string;
 } = {
   heading: "Demo controls",
-  note: "Not part of the proposal. The run is scripted and runs faster than real time.",
+  note: "Not part of the proposal. The run is scripted and faster than real time.",
+  /** Once a run has ended, until the next one starts. */
+  cue: "That's one ending. Choose another and run again.",
   legend: "How the run ends",
   outcomes: {
     under: "Under the estimate (what really happened)",
@@ -211,10 +214,13 @@ export const DEMO: {
     limit: "Reaches the limit",
     fails: "Fails",
   },
-  reset: "Reset",
+  runAgain: "Run again",
 };
 
-/** Spec 5.4: what the live region says, milestones only. */
+/**
+ * Spec 5.4: what the live region says, milestones only. An ending is
+ * followed by the demo controls' cue (spec 5.10).
+ */
 export function announcement(milestone: Milestone): string {
   switch (milestone.kind) {
     case "started":
@@ -224,10 +230,10 @@ export function announcement(milestone: Milestone): string {
     case "paused":
       return `Paused at ${credits(milestone.credits)} credits`;
     case "done":
-      return "Done";
+      return `Done. ${DEMO.cue}`;
     case "stopped":
-      return "Stopped";
+      return `Stopped. ${DEMO.cue}`;
     case "failed":
-      return "Couldn't finish";
+      return `Couldn't finish. ${DEMO.cue}`;
   }
 }
