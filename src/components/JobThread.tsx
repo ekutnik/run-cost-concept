@@ -147,7 +147,11 @@ export function JobThread({
         <p className="visually-hidden" role="status">
           {milestone && announcement(milestone)}
         </p>
-        <Composer run={state.run} dispatch={dispatch} />
+        <Composer
+          run={state.run}
+          balanced={state.balanced}
+          dispatch={dispatch}
+        />
       </section>
     </FocusHandoff>
   );

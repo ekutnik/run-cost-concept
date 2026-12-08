@@ -98,7 +98,9 @@ export function onIt(limit: number): string {
 /** Spec 5.4: the composer's input area. */
 export const COMPOSER = {
   placeholder: "Add to what I'm doing",
+  /** The model label: Smart, or Balanced once the job uses it (spec 5.6). */
   model: "Smart",
+  balancedModel: "Balanced",
   send: "Send",
   sendNote: "Not part of this concept",
 } as const;
