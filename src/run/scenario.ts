@@ -49,7 +49,11 @@ export const SCENARIO = {
     viktor: real(226),
     subagents: real(298),
   },
-  overRun: { total: illustrative(1_340) },
+  overRun: {
+    total: illustrative(1_340),
+    /** "The release notes and the commits disagreed in 4 places." */
+    disagreements: illustrative(4),
+  },
   /**
    * A run that reaches the limit: Viktor expects about 300 more and
    * finishes 260 past the limit (1,500 → 1,760, "up to 1,800").
@@ -58,7 +62,11 @@ export const SCENARIO = {
     finishEstimate: illustrative(300),
     finishPastLimit: illustrative(260),
   },
-  failedRun: { total: illustrative(210) },
+  failedRun: {
+    total: illustrative(210),
+    /** "GitHub stopped answering after 2 min." */
+    afterMinutes: illustrative(2),
+  },
 } as const;
 
 /** The "Pause at" options, in order: 1,200, 1,500, 2,000. */

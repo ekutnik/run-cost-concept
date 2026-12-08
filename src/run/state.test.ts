@@ -54,6 +54,7 @@ describe("estimating", () => {
     expect(initialState(T0)).toEqual({
       outcome: "under",
       limit: 1_500,
+      balanced: false,
       run: { status: "estimating", startedAt: T0 },
     });
   });
@@ -266,6 +267,7 @@ describe("after the run", () => {
     expect(again).toEqual({
       outcome: "under",
       limit: 2_000,
+      balanced: false,
       run: { status: "estimated", declined: false },
     });
   });
@@ -287,6 +289,29 @@ describe("after the run", () => {
   });
 });
 
+describe("Balanced", () => {
+  it("is chosen on a finished run, once", () => {
+    const done = SAMPLES.done();
+    const balanced = reduce(done, { type: "useBalanced" });
+    expect(balanced.balanced).toBe(true);
+    expect(reduce(balanced, { type: "useBalanced" })).toBe(balanced);
+  });
+
+  it.each(
+    (Object.keys(SAMPLES) as RunStatus[]).filter((status) => status !== "done"),
+  )("is not offered while %s", (status) => {
+    const state = SAMPLES[status]();
+    expect(reduce(state, { type: "useBalanced" })).toBe(state);
+  });
+
+  it("stays for the next run, and goes on reset", () => {
+    const balanced = reduce(SAMPLES.done(), { type: "useBalanced" });
+    const again = play([{ type: "setLimit", limit: 1_200 }], balanced);
+    expect(again.balanced).toBe(true);
+    expect(reduce(balanced, { type: "reset", at: T0 }).balanced).toBe(false);
+  });
+});
+
 describe("reset", () => {
   it.each(Object.entries(SAMPLES))(
     "from %s, goes back to estimating with the default limit and the same ending",
@@ -298,6 +323,7 @@ describe("reset", () => {
       expect(reduce(state, { type: "reset", at: T0 + 50_000 })).toEqual({
         outcome: "limit",
         limit: 1_500,
+        balanced: false,
         run: { status: "estimating", startedAt: T0 + 50_000 },
       });
     },
