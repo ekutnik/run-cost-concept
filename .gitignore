@@ -1,0 +1,11 @@
+# Working notes: spec, design reference, tokens source. Not part of the product.
+handoff/
+
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+.claude/
