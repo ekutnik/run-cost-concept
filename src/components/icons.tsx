@@ -1,0 +1,60 @@
+/** Small inline icons, decorative: every control they sit in has a label. */
+
+export function CheckIcon() {
+  return (
+    <svg
+      className="icon icon--ok"
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 8.5l3.5 3.5L13 5" />
+    </svg>
+  );
+}
+
+export function StopIcon() {
+  return (
+    <svg className="icon icon--stop" aria-hidden="true" viewBox="0 0 10 10">
+      <rect width="10" height="10" rx="2.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+export function ChevronIcon() {
+  return (
+    <svg
+      className="icon icon--chevron"
+      aria-hidden="true"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 4.5l3 3 3-3" />
+    </svg>
+  );
+}
+
+export function SendIcon() {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M8 13V3M4 7l4-4 4 4" />
+    </svg>
+  );
+}

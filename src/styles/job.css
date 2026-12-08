@@ -1,0 +1,338 @@
+/* The job: thread, messages, the estimate, the composer and its strip. */
+
+.job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  min-width: 0;
+}
+
+.job-title {
+  margin: 0;
+  padding-bottom: var(--space-12);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+/* Messages */
+
+.message {
+  display: flex;
+  gap: var(--space-12);
+  align-items: flex-start;
+}
+
+.message--user {
+  justify-content: flex-end;
+}
+
+.avatar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-32);
+  height: var(--space-32);
+  border-radius: var(--radius-control);
+  background: var(--lavender);
+  color: var(--violet-text);
+  font-weight: var(--weight-strong);
+}
+
+.message-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.message-name {
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+}
+
+.status-line,
+.quiet {
+  color: var(--quiet);
+}
+
+.status-line {
+  margin: 0;
+  font-size: var(--text-small);
+}
+
+.bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-bubble);
+  background: var(--bubble);
+}
+
+.bubble p {
+  margin: 0;
+}
+
+.bubble strong {
+  font-weight: var(--weight-strong);
+}
+
+.bubble--user {
+  display: block;
+  max-width: 25rem;
+  padding: var(--space-8) var(--space-16);
+  background: var(--user-bubble);
+  color: var(--on-user-bubble);
+}
+
+/* Buttons inside the thread, in Viktor's pattern */
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.thread-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.thread-button:hover {
+  background: var(--bubble);
+}
+
+.text-button {
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--violet-text);
+  font-size: var(--text-small);
+  text-decoration: underline;
+}
+
+.disclosure {
+  margin-left: auto;
+}
+
+.icon {
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-12);
+}
+
+.icon--ok {
+  color: var(--ok);
+}
+
+/* The limit, set inside the sentence: styled as text. */
+.inline-select {
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: 1px dashed var(--quiet);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--weight-strong);
+}
+
+/* The receipt: one quiet line under the bubble */
+
+.receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-8);
+  padding: 0 var(--space-4);
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.receipt p {
+  margin: 0;
+}
+
+.receipt strong {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+/* The composer: sticky at the bottom of the job, at every width */
+
+.composer-dock {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding-bottom: var(--space-16);
+  background: var(--bg);
+}
+
+.composer {
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius-composer);
+  background: var(--bg);
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-6) var(--space-8) var(--space-6) var(--space-16);
+  font-size: var(--text-small);
+}
+
+.dot {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.dot--paused {
+  background: var(--quiet);
+}
+
+.step {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  font-weight: var(--weight-medium);
+}
+
+/* Viktor's Stop: square icon and the word, no border. Never hidden. */
+.stop {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--control-height);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--quiet);
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+}
+
+.stop:hover,
+.stop:focus-visible {
+  background: var(--bubble);
+}
+
+.stop[aria-disabled="true"] {
+  cursor: default;
+}
+
+.icon--stop {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+.meter {
+  position: relative;
+  height: var(--meter-height);
+  background: var(--line);
+}
+
+.meter-band,
+.meter-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.meter-band {
+  background: var(--band);
+}
+
+.meter-fill {
+  left: 0;
+  background: var(--violet);
+  transition: width var(--ease-meter) linear;
+}
+
+.composer-input {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16);
+}
+
+.composer-input textarea {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  resize: none;
+}
+
+.composer-input textarea::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.composer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.model {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.send[aria-disabled="true"] {
+  cursor: not-allowed;
+}
