@@ -71,13 +71,14 @@ test("the bar sits right under the composer, endings in one group", async ({
       .getByRole("group", { name: "How the run ends" })
       .getByRole("radio"),
   ).toHaveCount(4);
-  // The endings run in a row: the first two share a line at this width.
-  const [first, second] = await Promise.all(
-    [0, 1].map((index) =>
-      bar(page).getByRole("radio").nth(index).boundingBox(),
-    ),
-  );
-  expect(Math.abs((first?.y ?? 0) - (second?.y ?? 1))).toBeLessThan(2);
+  // The endings run in a row that wraps, not a column: fewer lines than
+  // endings, whatever the font.
+  const tops = await bar(page)
+    .getByRole("radio")
+    .evaluateAll((radios) =>
+      radios.map((radio) => Math.round(radio.getBoundingClientRect().top)),
+    );
+  expect(new Set(tops).size).toBeLessThan(tops.length);
 });
 
 test.describe("the cue", () => {
