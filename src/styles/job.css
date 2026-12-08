@@ -326,11 +326,31 @@ button {
   align-items: center;
   gap: var(--space-8);
   min-height: var(--control-height);
+  margin-right: var(--space-16);
 }
 
+/* Violet dots, so the endings stand out: a ring, and a dot when chosen. */
 .radio input {
+  flex: none;
+  width: var(--space-16);
+  height: var(--space-16);
   margin: 0;
-  accent-color: var(--ink);
+  padding: 2px;
+  border: 2px solid var(--violet);
+  border-radius: 50%;
+  appearance: none;
+  background-clip: content-box;
+}
+
+.radio input:checked {
+  background-color: var(--violet);
+}
+
+/* Forced colours drop backgrounds, so the browser draws the radios there. */
+@media (forced-colors: active) {
+  .radio input {
+    appearance: auto;
+  }
 }
 
 .job-title:focus {
