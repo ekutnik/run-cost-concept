@@ -94,7 +94,7 @@ test("a pause keeps focus on Stop; Continue → Stop; Stop here → Start again"
   await ending(page, "limit", 500);
   await button(page, "Stop").focus();
   await advance(page, 10_000);
-  await expect(page.getByText("Paused at your limit")).toBeVisible();
+  await expect(page.locator(".step")).toHaveText("Paused");
   await expect(button(page, "Stop")).toBeFocused();
 
   await button(page, "Continue, up to 1,800").focus();

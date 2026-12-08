@@ -113,7 +113,7 @@ export const STRIP = {
     `Checking ${credits(repo.pullRequests.value)} PRs against the notes`,
     "Writing CHANGELOG.md",
   ],
-  paused: "Paused at your limit",
+  paused: "Paused",
   /** After the count, on screens 40rem and wider: what the meter's band is. */
   estimateNote: ` · estimate ${estimateRange}`,
   stop: "Stop",
