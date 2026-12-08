@@ -28,3 +28,13 @@ export function formatShare(part: number, whole: number): string {
 export function formatSeconds(ms: number): string {
   return `${String(Math.max(1, Math.round(ms / 1_000)))} s`;
 }
+
+const clock = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** A clock reading as local time, HH:MM: "00:58". */
+export function formatClock(at: number): string {
+  return clock.format(at);
+}
