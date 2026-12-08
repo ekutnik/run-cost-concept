@@ -14,7 +14,7 @@ describe("formatting", () => {
   });
 
   it("joins a range with an en dash that cannot wrap", () => {
-    expect(formatRange(700, 1_200)).toBe("700–⁠1,200");
+    expect(formatRange(700, 1_200)).toBe("700 –⁠ 1,200");
   });
 
   it("gives a share as a whole percentage", () => {

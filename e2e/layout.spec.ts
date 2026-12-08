@@ -96,7 +96,7 @@ test.describe("the composer", () => {
   }) => {
     await start(page, 640);
     await expect(page.locator(".count")).toHaveText(
-      /^\d+ credits · estimate 700–\u20601,200$/,
+      /^\d+ credits · estimate 700\u00a0–\u2060\u00a01,200$/,
     );
     await page.setViewportSize({ width: 639, height: 640 });
     await expect(page.locator(".count-estimate")).toBeHidden();

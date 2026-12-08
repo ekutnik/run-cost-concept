@@ -4,8 +4,9 @@ import { OUTCOMES, type Outcome } from "../run/scenario";
 import type { RunEvent } from "../run/state";
 
 /**
- * Spec 5.10: a compact bar under the composer, labelled as not part of the
- * proposal. Once a run has ended it says what to do next.
+ * Spec 5.10: a two-row bar under the composer, labelled as not part of the
+ * proposal. Once a run has ended, the cue takes the note's place and says
+ * what to do next, so the bar never grows.
  */
 export function DemoControls({
   outcome,
@@ -21,14 +22,17 @@ export function DemoControls({
 }) {
   return (
     <section className="demo" aria-labelledby="demo-heading">
-      {ended && <p className="demo-cue">{DEMO.cue}</p>}
       <div className="demo-head">
         <h2 id="demo-heading">{DEMO.heading}</h2>
-        <p className="quiet small">{DEMO.note}</p>
+        {ended ? (
+          <p className="demo-cue small">{DEMO.cue}</p>
+        ) : (
+          <p className="quiet small">{DEMO.note}</p>
+        )}
       </div>
       <div className="demo-row">
         <fieldset>
-          <legend>{DEMO.legend}</legend>
+          <legend className="visually-hidden">{DEMO.legend}</legend>
           {OUTCOMES.map((value) => (
             <label key={value} className="radio">
               <input

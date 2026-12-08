@@ -93,7 +93,7 @@ export const CUE = "That's one ending. Choose another and run again.";
 
 /** The demo controls' labels for each ending. */
 export const ENDING = {
-  under: "Under the estimate (what really happened)",
+  under: "Under the estimate (real)",
   over: "Over the estimate",
   limit: "Reaches the limit",
   fails: "Fails",
