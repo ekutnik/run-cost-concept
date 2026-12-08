@@ -160,7 +160,7 @@ export const DONE = {
     " for routine work like this.",
   ] satisfies RichText,
   useBalanced: "Use Balanced for this job",
-  balanced: "This job now uses Balanced.",
+  balanced: "This job will use Balanced from its next run.",
 } as const;
 
 /** Spec 5.6–5.8: the receipt line when the run is done. */
