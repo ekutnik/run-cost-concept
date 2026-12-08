@@ -61,7 +61,7 @@ export const PROBLEM: {
   insight:
     "Viktor already has the estimate, the count per run and a cheaper preset for routine work. This concept puts them in the job: an estimate before it starts, a running count with Stop always in view, a pause at a limit you set, and a receipt that shows how to spend less next time.",
   tryIt:
-    "Press Start to try it. The demo controls under the job choose how the run ends.",
+    "Press Start to try it. The demo controls under the message box choose how the run ends.",
 };
 
 /** Spec 5.1: the job and my message. */
