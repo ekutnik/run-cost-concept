@@ -41,7 +41,9 @@ test("under: Use Balanced, then Details", async ({ page }) => {
   await advance(page, 11_000);
   await expect(button(page, "Use Balanced for this job")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("This job now uses Balanced.")).toBeFocused();
+  await expect(
+    page.getByText("This job will use Balanced from its next run."),
+  ).toBeFocused();
   await tabTo(page, button(page, "Details"));
   await page.keyboard.press("Enter");
   await expect(
@@ -82,13 +84,13 @@ test("limit: Stop here, then Start again", async ({ page }) => {
   await expect(button(page, "Start")).toBeFocused();
 });
 
-test("fails: Try again, then Reset", async ({ page }) => {
+test("fails: Try again, then Run again", async ({ page }) => {
   await startWith(page, "fails");
   await advance(page, 11_000);
   await expect(button(page, "Try again")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(button(page, "Start")).toBeFocused();
-  await tabTo(page, button(page, "Reset"));
+  await tabTo(page, button(page, "Run again"));
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("heading", { name: "CHANGELOG for planning-poker" }),

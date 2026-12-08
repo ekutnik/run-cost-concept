@@ -74,7 +74,9 @@ test("a run that ends while Stop has focus hands it to the first action after", 
   await advance(page, 10_000);
   await expect(button(page, "Use Balanced for this job")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("This job now uses Balanced.")).toBeFocused();
+  await expect(
+    page.getByText("This job will use Balanced from its next run."),
+  ).toBeFocused();
 });
 
 test("a failed run hands focus from Stop to Try again, then to Start", async ({

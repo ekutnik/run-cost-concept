@@ -59,7 +59,7 @@ test.describe("the composer", () => {
       }
       // At the bottom, the page's last control sits above the composer, not under it.
       const last = await page
-        .getByRole("button", { name: "Reset" })
+        .getByRole("button", { name: "Run again" })
         .boundingBox();
       const dock = await page.locator(".composer").boundingBox();
       expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(
@@ -78,9 +78,17 @@ test.describe("the composer", () => {
     expect(await dockPosition(page)).toBe("sticky");
   });
 
-  test("at 1280px it is sticky in the job column", async ({ page }) => {
+  test("at 1280px it is sticky in the job column, with the demo bar", async ({
+    page,
+  }) => {
     await start(page, 1280);
-    expect(await dockPosition(page)).toBe("sticky");
+    // The composer and the bar under it stick as one.
+    const area = page.locator(".composer-area");
+    await expect(area).toHaveCSS("position", "sticky");
+    await expect(area.locator(".composer")).toHaveCount(1);
+    await expect(
+      area.getByRole("region", { name: "Demo controls" }),
+    ).toHaveCount(1);
   });
 
   test("the estimate sits beside the count from 40rem, and not below", async ({
