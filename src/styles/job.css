@@ -353,6 +353,12 @@ button {
   background: var(--bg);
 }
 
+/* Typing focuses the whole box, not the bare textarea inside it. */
+.composer:has(textarea:focus-visible) {
+  outline: 2px solid var(--violet-text);
+  outline-offset: 2px;
+}
+
 .strip {
   display: flex;
   align-items: center;
@@ -467,6 +473,10 @@ button {
   color: var(--ink);
   font: inherit;
   resize: none;
+}
+
+.composer-input textarea:focus-visible {
+  outline: none;
 }
 
 .composer-input textarea::placeholder {
