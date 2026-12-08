@@ -376,7 +376,7 @@ describe("milestones", () => {
     expect(announced(SAMPLES.stopped().run)).toEqual({ kind: "stopped" });
   });
 
-  it("announces no milestone for a failure (spec 5.4 lists none)", () => {
-    expect(announced(SAMPLES.failed().run)).toBeNull();
+  it("announces a failure", () => {
+    expect(announced(SAMPLES.failed().run)).toEqual({ kind: "failed" });
   });
 });

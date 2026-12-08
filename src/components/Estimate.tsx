@@ -3,6 +3,7 @@ import { ESTIMATE } from "../copy";
 import { formatCredits } from "../format";
 import { LIMITS } from "../run/scenario";
 import type { RunEvent } from "../run/state";
+import { useHandOff, useTakeFocus } from "./focus";
 import { CheckIcon } from "./icons";
 
 interface EstimateProps {
@@ -16,7 +17,9 @@ interface EstimateProps {
 export function Estimate({ limit, stage, dispatch }: EstimateProps) {
   const [open, setOpen] = useState(false);
   const reasoningId = useId();
+  const handOff = useHandOff();
   const start = () => {
+    handOff("stop");
     dispatch({ type: "start", at: Date.now() });
   };
 
@@ -49,14 +52,12 @@ export function Estimate({ limit, stage, dispatch }: EstimateProps) {
       <div className="actions">
         {stage === "deciding" && (
           <>
-            <button type="button" className="thread-button" onClick={start}>
-              <CheckIcon />
-              {ESTIMATE.start}
-            </button>
+            <StartButton onClick={start} />
             <button
               type="button"
               className="thread-button"
               onClick={() => {
+                handOff("declinedStart");
                 dispatch({ type: "decline" });
               }}
             >
@@ -67,9 +68,7 @@ export function Estimate({ limit, stage, dispatch }: EstimateProps) {
         {stage === "declined" && (
           <>
             <span className="quiet">{ESTIMATE.declined}</span>
-            <button type="button" className="text-button" onClick={start}>
-              {ESTIMATE.start}
-            </button>
+            <StartTextButton onClick={start} />
           </>
         )}
         <button
@@ -88,5 +87,26 @@ export function Estimate({ limit, stage, dispatch }: EstimateProps) {
         {ESTIMATE.reasoning}
       </p>
     </>
+  );
+}
+
+/** Start, with the green check, in Viktor's in-thread pattern. */
+function StartButton({ onClick }: { readonly onClick: () => void }) {
+  const ref = useTakeFocus<HTMLButtonElement>("start");
+  return (
+    <button type="button" className="thread-button" ref={ref} onClick={onClick}>
+      <CheckIcon />
+      {ESTIMATE.start}
+    </button>
+  );
+}
+
+/** Start as a text button, after Not now. */
+function StartTextButton({ onClick }: { readonly onClick: () => void }) {
+  const ref = useTakeFocus<HTMLButtonElement>("declinedStart");
+  return (
+    <button type="button" className="text-button" ref={ref} onClick={onClick}>
+      {ESTIMATE.start}
+    </button>
   );
 }

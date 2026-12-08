@@ -250,7 +250,9 @@ export function reduce(state: State, event: RunEvent): State {
 
 /** The moments the live region announces (spec 5.4); never every tick. */
 export type Milestone =
-  | { readonly kind: "started" | "pastEstimate" | "done" | "stopped" }
+  | {
+      readonly kind: "started" | "pastEstimate" | "done" | "stopped" | "failed";
+    }
   | { readonly kind: "paused"; readonly credits: number };
 
 export function milestoneOf(run: Run): Milestone | null {
@@ -270,9 +272,10 @@ export function milestoneOf(run: Run): Milestone | null {
       return { kind: "done" };
     case "stopped":
       return { kind: "stopped" };
+    case "failed":
+      return { kind: "failed" };
     case "estimating":
     case "estimated":
-    case "failed":
       return null;
   }
 }

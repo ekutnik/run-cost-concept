@@ -54,6 +54,13 @@
   gap: var(--space-6);
 }
 
+/* Consecutive messages from Viktor: one avatar, one name, 8px apart. */
+.message-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
 .message-name {
   font-size: var(--text-label);
   font-weight: var(--weight-medium);
@@ -126,17 +133,21 @@ button {
   background: var(--bubble);
 }
 
+/* Links and text buttons: ink with a thin underline, like Viktor's own. */
 .text-button {
   min-height: var(--control-height);
   padding: 0;
   border: 0;
   background: none;
-  color: var(--violet-text);
+  color: var(--ink);
   font-size: var(--text-small);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
-.disclosure {
+/* Right of the buttons; on its own, left-aligned, so no empty row. */
+.disclosure:not(:first-child) {
   margin-left: auto;
 }
 
@@ -193,6 +204,34 @@ button {
   background: var(--bg);
 }
 
+/*
+ * One column, run active: pinned to the bottom of the screen, so the count
+ * and Stop stay in view even above the job. The job keeps the composer's
+ * height as bottom padding, so nothing is covered. The height is the sum of
+ * the composer's parts: dock padding, borders, strip, meter and input.
+ */
+@media (max-width: 59.9375rem) {
+  .job--active {
+    --dock-height: calc(
+      var(--space-16) + 2px + var(--control-height) + 2 * var(--space-6) +
+        var(--meter-height) + 3 * var(--space-12) + var(--text-body) *
+        var(--leading) + var(--control-height)
+    );
+
+    padding-bottom: calc(var(--dock-height) + env(safe-area-inset-bottom));
+  }
+
+  .job--active .composer-dock {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    padding: 0 var(--space-16)
+      calc(var(--space-16) + env(safe-area-inset-bottom));
+  }
+}
+
 .composer {
   border: 1px solid var(--control-line);
   border-radius: var(--radius-composer);
@@ -231,6 +270,19 @@ button {
 .count {
   flex: none;
   font-weight: var(--weight-medium);
+}
+
+/* " · estimate 700–1,200": explains the meter's band where there is room. */
+.count-estimate {
+  display: none;
+  color: var(--quiet);
+  font-weight: var(--weight-regular);
+}
+
+@media (min-width: 40rem) {
+  .count-estimate {
+    display: inline;
+  }
 }
 
 /* Viktor's Stop: square icon and the word, no border. Never hidden. */

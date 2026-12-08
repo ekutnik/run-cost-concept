@@ -110,6 +110,8 @@ export const STRIP = {
     "Writing CHANGELOG.md",
   ],
   paused: "Paused at your limit",
+  /** After the count, on screens 40rem and wider: what the meter's band is. */
+  estimateNote: ` · estimate ${estimateRange}`,
   stop: "Stop",
   stopping: "Stopping…",
   meter: "Credits used",
@@ -148,5 +150,7 @@ export function announcement(milestone: Milestone): string {
       return "Done";
     case "stopped":
       return "Stopped";
+    case "failed":
+      return "Couldn't finish";
   }
 }

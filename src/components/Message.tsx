@@ -10,21 +10,25 @@ export function UserMessage({ children }: { readonly children: ReactNode }) {
   );
 }
 
+/** One of Viktor's bubbles. */
+export function Bubble({ children }: { readonly children: ReactNode }) {
+  return <div className="bubble">{children}</div>;
+}
+
+/** Viktor's grey status line, in place of a bubble while it works. */
+export function StatusLine({ children }: { readonly children: string }) {
+  return <p className="status-line">{children}</p>;
+}
+
 interface ViktorMessageProps {
-  /** A grey status line in place of a bubble, while Viktor works. */
-  readonly status?: string;
-  /** The bubble's content. */
+  /** Consecutive bubbles or a status line: grouped under one avatar and name. */
   readonly children?: ReactNode;
-  /** A quiet line under the bubble, where Viktor puts its timestamps. */
+  /** A quiet line under the last bubble, where Viktor puts its timestamps. */
   readonly footer?: ReactNode;
 }
 
-/** Viktor's message: avatar, name, then a status line or a bubble. */
-export function ViktorMessage({
-  status,
-  children,
-  footer,
-}: ViktorMessageProps) {
+/** Viktor's turn in the thread: avatar and name once, then its messages. */
+export function ViktorMessage({ children, footer }: ViktorMessageProps) {
   const nameId = useId();
   return (
     <article className="message" aria-labelledby={nameId}>
@@ -35,9 +39,10 @@ export function ViktorMessage({
         <span className="message-name" id={nameId}>
           {JOB.viktor}
         </span>
-        {status !== undefined && <p className="status-line">{status}</p>}
-        {children !== undefined && <div className="bubble">{children}</div>}
-        {footer}
+        <div className="message-stack">
+          {children}
+          {footer}
+        </div>
       </div>
     </article>
   );

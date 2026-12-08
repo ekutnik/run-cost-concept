@@ -2,6 +2,7 @@ import type { Dispatch } from "react";
 import { count, meterText, STRIP } from "../copy";
 import { SCENARIO } from "../run/scenario";
 import { finalCredits, type Run, type RunEvent } from "../run/state";
+import { useHandOff, useTakeFocus } from "./focus";
 import { StopIcon } from "./icons";
 
 /** The states that show the strip: a run in progress, or about to be. */
@@ -47,6 +48,8 @@ export function RunStrip({
 }) {
   const stopping = run.status === "stopping";
   const shown = stopping ? run.from : run;
+  const handOff = useHandOff();
+  const stop = useTakeFocus<HTMLButtonElement>("stop");
 
   return (
     <>
@@ -57,13 +60,22 @@ export function RunStrip({
         />
         <span className="step">{stepOf(shown)}</span>
         {shown.status !== "estimating" && (
-          <span className="count">{count(shown.credits)}</span>
+          <span className="count">
+            {count(shown.credits)}
+            <span className="count-estimate">{STRIP.estimateNote}</span>
+          </span>
         )}
         <button
           type="button"
           className="stop"
+          ref={stop}
           aria-disabled={stopping || undefined}
+          onFocus={() => {
+            // If the run ends on its own, focus goes to what follows.
+            handOff("afterRun");
+          }}
           onClick={() => {
+            handOff("startAgain");
             dispatch({ type: "stop", at: Date.now() });
           }}
         >
