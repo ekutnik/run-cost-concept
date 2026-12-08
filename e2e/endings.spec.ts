@@ -170,7 +170,7 @@ test.describe("demo controls (5.10)", () => {
     const demo = page.getByRole("region", { name: "Demo controls" });
     await expect(
       demo.getByText(
-        "Not part of the proposal. The run is scripted and faster than real time.",
+        "Not part of the proposal. Scripted and faster than real time.",
       ),
     ).toBeVisible();
     await expect(
