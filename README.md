@@ -66,7 +66,7 @@ Smaller things from the same night. They aren't in the prototype.
 Every figure on the page is marked in [`src/run/scenario.ts`](src/run/scenario.ts) as real or illustrative.
 
 - **Real,** from my use on 8 December 2026 (Viktor's replies and Settings → Usage): the 10,000 free credits; 1,507 for setup; 79 for a balance question; 174 for the estimate; the 700–1,200 estimate and its 1,500 ceiling; the 8,053 balance; the 524-credit run (Viktor 226, subagents 298); the repo's 10 releases, 96 PRs and 87 commits.
-- **Illustrative:** the endings that didn't happen to me. Over the estimate (1,340), reaching the limit (1,500, then 1,760), the failed run (210), and the 2,000 limit option.
+- **Illustrative:** the endings that didn't happen to me. Over the estimate (1,340, with its "4 places"), reaching the limit (1,500, then 1,760), the failed run (210, "after 2 min"), and the 2,000 limit option.
 
 One gap worth knowing: Viktor told me the run used "about 470" credits. Usage shows 524.
 
