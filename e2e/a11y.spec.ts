@@ -1,9 +1,18 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { advance, estimated, open, running } from "./run";
+import {
+  advance,
+  ending,
+  estimated,
+  open,
+  running,
+  withRealTimers,
+} from "./run";
 
 async function expectNoViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  const { violations } = await withRealTimers(page, () =>
+    new AxeBuilder({ page }).analyze(),
+  );
   expect(violations).toEqual([]);
 }
 
@@ -34,7 +43,34 @@ const STATES: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole("button", { name: "Stop" }).click();
     await advance(page, 700);
   },
-  done: (page) => running(page, 11_000),
+  "done under, Details open": async (page) => {
+    await ending(page, "under");
+    await page.getByRole("button", { name: "Details" }).click();
+  },
+  "done, Balanced chosen": async (page) => {
+    await ending(page, "under");
+    await page
+      .getByRole("button", { name: "Use Balanced for this job" })
+      .click();
+  },
+  "done over": (page) => ending(page, "over", 12_000),
+  paused: (page) => ending(page, "limit"),
+  "paused, waiting": (page) => ending(page, "limit", 22_000),
+  "done past the limit": async (page) => {
+    await ending(page, "limit");
+    await page.getByRole("button", { name: /^Continue/ }).click();
+    await advance(page, 3_000);
+  },
+  "stopped at the limit": async (page) => {
+    await ending(page, "limit");
+    await page.getByRole("button", { name: "Stop here" }).click();
+    await advance(page, 700);
+  },
+  failed: (page) => ending(page, "fails"),
+  "after Reset": async (page) => {
+    await running(page);
+    await page.getByRole("button", { name: "Reset" }).click();
+  },
 };
 
 for (const width of [360, 1280]) {

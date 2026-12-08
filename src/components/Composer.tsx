@@ -10,9 +10,12 @@ import { isActive, RunStrip } from "./RunStrip";
  */
 export function Composer({
   run,
+  balanced,
   dispatch,
 }: {
   readonly run: Run;
+  /** The job uses Balanced: the model label says so (spec 5.6). */
+  readonly balanced: boolean;
   readonly dispatch: Dispatch<RunEvent>;
 }) {
   return (
@@ -27,7 +30,7 @@ export function Composer({
           />
           <div className="composer-row">
             <span className="model">
-              {COMPOSER.model}
+              {balanced ? COMPOSER.balancedModel : COMPOSER.model}
               <ChevronIcon />
             </span>
             <button

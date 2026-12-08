@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatClock,
   formatCredits,
   formatRange,
   formatSeconds,
@@ -24,5 +25,11 @@ describe("formatting", () => {
     expect(formatSeconds(16_000)).toBe("16 s");
     expect(formatSeconds(15_600)).toBe("16 s");
     expect(formatSeconds(200)).toBe("1 s");
+  });
+
+  it("gives a clock time as HH:MM, local time", () => {
+    expect(formatClock(new Date(2026, 11, 8, 0, 58, 30).getTime())).toBe(
+      "00:58",
+    );
   });
 });

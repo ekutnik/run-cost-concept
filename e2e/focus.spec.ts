@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { advance, estimated, open } from "./run";
+import { advance, ending, estimated, open } from "./run";
 
 /**
  * Spec section 7, focus: when the focused control goes away, focus moves to
@@ -64,4 +64,51 @@ test("a state change never takes focus from where it is", async ({ page }) => {
   await advance(page, 1_600);
   await expect(button(page, "Not now")).toBeVisible();
   await expect(input).toBeFocused();
+});
+
+test("a run that ends while Stop has focus hands it to the first action after", async ({
+  page,
+}) => {
+  await ending(page, "under", 500);
+  await button(page, "Stop").focus();
+  await advance(page, 10_000);
+  await expect(button(page, "Use Balanced for this job")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("This job now uses Balanced.")).toBeFocused();
+});
+
+test("a failed run hands focus from Stop to Try again, then to Start", async ({
+  page,
+}) => {
+  await ending(page, "fails", 500);
+  await button(page, "Stop").focus();
+  await advance(page, 10_000);
+  await expect(button(page, "Try again")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Start")).toBeFocused();
+});
+
+test("a pause keeps focus on Stop; Continue → Stop; Stop here → Start again", async ({
+  page,
+}) => {
+  await ending(page, "limit", 500);
+  await button(page, "Stop").focus();
+  await advance(page, 10_000);
+  await expect(page.locator(".step")).toHaveText("Paused");
+  await expect(button(page, "Stop")).toBeFocused();
+
+  await button(page, "Continue, up to 1,800").focus();
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Stop")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await advance(page, 700);
+  await expect(button(page, "Start again")).toBeFocused();
+});
+
+test("Stop here → Start again", async ({ page }) => {
+  await ending(page, "limit");
+  await button(page, "Stop here").focus();
+  await page.keyboard.press("Enter");
+  await advance(page, 700);
+  await expect(button(page, "Start again")).toBeFocused();
 });

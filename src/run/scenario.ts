@@ -18,6 +18,9 @@ const illustrative = (value: number): Figure => ({
 /** How the demo run ends: the demo controls' choice (spec 5.10). */
 export type Outcome = "under" | "over" | "limit" | "fails";
 
+/** The endings, in the demo controls' order; the first is the default. */
+export const OUTCOMES: readonly Outcome[] = ["under", "over", "limit", "fails"];
+
 export const SCENARIO = {
   /** The first night, as the problem panel tells it. */
   firstNight: {
@@ -49,7 +52,11 @@ export const SCENARIO = {
     viktor: real(226),
     subagents: real(298),
   },
-  overRun: { total: illustrative(1_340) },
+  overRun: {
+    total: illustrative(1_340),
+    /** "The notes and the commits disagreed in 4 places." */
+    disagreements: illustrative(4),
+  },
   /**
    * A run that reaches the limit: Viktor expects about 300 more and
    * finishes 260 past the limit (1,500 → 1,760, "up to 1,800").
@@ -58,7 +65,11 @@ export const SCENARIO = {
     finishEstimate: illustrative(300),
     finishPastLimit: illustrative(260),
   },
-  failedRun: { total: illustrative(210) },
+  failedRun: {
+    total: illustrative(210),
+    /** "GitHub stopped answering after 2 min." */
+    afterMinutes: illustrative(2),
+  },
 } as const;
 
 /** The "Pause at" options, in order: 1,200, 1,500, 2,000. */

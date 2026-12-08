@@ -22,7 +22,9 @@ export type FocusTarget =
   | "stop"
   | "startAgain"
   /** The first action after a run that ends on its own. */
-  | "afterRun";
+  | "afterRun"
+  /** "This job now uses Balanced.", in place of its button. */
+  | "balanced";
 
 const Handoff = createContext<RefObject<FocusTarget | null> | null>(null);
 
@@ -45,18 +47,21 @@ export function useHandOff(): (target: FocusTarget) => void {
   };
 }
 
-/** A ref for a control that takes focus if it was handed off to it. */
+/**
+ * A ref for a control that takes focus if it was handed off to it. Checked
+ * after every render, since a control can be replaced while its successor
+ * is already on screen (Continue → Stop).
+ */
 export function useTakeFocus<T extends HTMLElement>(
   target: FocusTarget,
 ): RefObject<T | null> {
   const pendingRef = usePending();
   const elementRef = useRef<T>(null);
   useEffect(() => {
-    if (pendingRef.current !== target) return;
+    if (elementRef.current === null || pendingRef.current !== target) return;
     pendingRef.current = null;
     const active = document.activeElement;
-    if (active === null || active === document.body)
-      elementRef.current?.focus();
-  }, [pendingRef, target]);
+    if (active === null || active === document.body) elementRef.current.focus();
+  });
   return elementRef;
 }

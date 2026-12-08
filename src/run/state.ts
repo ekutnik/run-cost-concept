@@ -51,6 +51,8 @@ interface Stopped {
   readonly after: Stopping["from"]["status"];
   readonly credits: number;
   readonly elapsedMs: number;
+  /** The limit the run paused at on the way, if it did. */
+  readonly pausedAt: number | null;
 }
 
 interface Done {
@@ -82,6 +84,8 @@ export interface State {
   readonly outcome: Outcome;
   /** "Pause at", as chosen in the estimate. */
   readonly limit: number;
+  /** The job uses the Balanced preset, chosen on a receipt (spec 5.6). */
+  readonly balanced: boolean;
   readonly run: Run;
 }
 
@@ -98,12 +102,14 @@ export type RunEvent =
   | { readonly type: "stillWaiting"; readonly at: number }
   | { readonly type: "retry"; readonly at: number }
   | { readonly type: "setOutcome"; readonly outcome: Outcome }
+  | { readonly type: "useBalanced" }
   | { readonly type: "reset"; readonly at: number };
 
 export function initialState(at: number): State {
   return {
     outcome: "under",
     limit: DEFAULT_LIMIT,
+    balanced: false,
     run: { status: "estimating", startedAt: at },
   };
 }
@@ -122,6 +128,25 @@ export function finalCredits(progress: Progress): number {
         (progress.pastLimit ?? progress.limit) +
         SCENARIO.limitRun.finishPastLimit.value
       );
+  }
+}
+
+/** The limit a run paused at, if it has (spec 5.8). */
+export function pausedAtOf(run: Run): number | null {
+  switch (run.status) {
+    case "paused":
+      return run.credits;
+    case "running":
+    case "done":
+      return run.pastLimit;
+    case "stopping":
+      return pausedAtOf(run.from);
+    case "stopped":
+      return run.pausedAt;
+    case "estimating":
+    case "estimated":
+    case "failed":
+      return null;
   }
 }
 
@@ -198,6 +223,7 @@ function next(state: State, event: RunEvent): Run {
             after: run.from.status,
             credits: creditsOf(run.from),
             elapsedMs: run.elapsedMs,
+            pausedAt: pausedAtOf(run.from),
           }
         : run;
     case "continue":
@@ -226,6 +252,7 @@ function next(state: State, event: RunEvent): Run {
         : run;
     case "setLimit":
     case "setOutcome":
+    case "useBalanced":
     case "reset":
       return run;
   }
@@ -239,6 +266,10 @@ export function reduce(state: State, event: RunEvent): State {
         : state;
     case "setOutcome":
       return { ...state, outcome: event.outcome };
+    case "useBalanced":
+      return state.run.status === "done" && !state.balanced
+        ? { ...state, balanced: true }
+        : state;
     case "reset":
       return { ...initialState(event.at), outcome: state.outcome };
     default: {

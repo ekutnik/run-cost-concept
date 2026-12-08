@@ -1,10 +1,12 @@
 import {
+  formatClock,
   formatCredits as credits,
   formatRange,
   formatSeconds,
   formatShare,
 } from "./format";
 import { SCENARIO } from "./run/scenario";
+import type { Outcome } from "./run/scenario";
 import type { Milestone } from "./run/state";
 
 /**
@@ -30,6 +32,7 @@ export const PROBLEM: {
   readonly intro: string;
   readonly moments: readonly RichText[];
   readonly insight: string;
+  readonly tryIt: string;
 } = {
   heading: "Show the cost where the work happens",
   intro:
@@ -57,6 +60,8 @@ export const PROBLEM: {
   ],
   insight:
     "Viktor already has the estimate, the count per run and a cheaper preset for routine work. This concept puts them in the job: an estimate before it starts, a running count with Stop always in view, a pause at a limit you set, and a receipt that shows how to spend less next time.",
+  tryIt:
+    "Press Start to try it. The demo controls under the job choose how the run ends.",
 };
 
 /** Spec 5.1: the job and my message. */
@@ -96,7 +101,9 @@ export function onIt(limit: number): string {
 /** Spec 5.4: the composer's input area. */
 export const COMPOSER = {
   placeholder: "Add to what I'm doing",
+  /** The model label: Smart, or Balanced once the job uses it (spec 5.6). */
   model: "Smart",
+  balancedModel: "Balanced",
   send: "Send",
   sendNote: "Not part of this concept",
 } as const;
@@ -109,7 +116,7 @@ export const STRIP = {
     `Checking ${credits(repo.pullRequests.value)} PRs against the notes`,
     "Writing CHANGELOG.md",
   ],
-  paused: "Paused at your limit",
+  paused: "Paused",
   /** After the count, on screens 40rem and wider: what the meter's band is. */
   estimateNote: ` · estimate ${estimateRange}`,
   stop: "Stop",
@@ -136,6 +143,76 @@ export const STOPPED = {
   nothingWritten: "Nothing was written.",
   startAgain: "Start again",
 } as const;
+
+/** Spec 5.6 and 5.7: Viktor's message when the run is done. */
+export const DONE = {
+  ready: `Eva, CHANGELOG.md is ready: all ${credits(repo.releases.value)} releases, v0.1.0 to v1.1.1. Two entries didn't match git (#101, #120); I put both where git has them.`,
+  /** Spec 5.7: in place of `ready` when the run went over the estimate. */
+  readyOver: `Eva, CHANGELOG.md is ready: all ${credits(repo.releases.value)} releases, v0.1.0 to v1.1.1. The notes and the commits disagreed in ${credits(SCENARIO.overRun.disagreements.value)} places; I checked each one and went with git.`,
+  file: "CHANGELOG.md",
+  fileType: "Markdown",
+  suggestion: [
+    "Running this again? ",
+    strong("Balanced costs less"),
+    " for routine work like this.",
+  ] satisfies RichText,
+  useBalanced: "Use Balanced for this job",
+  balanced: "This job now uses Balanced.",
+} as const;
+
+/** Spec 5.6–5.8: the receipt line when the run is done. */
+export const RECEIPT = {
+  lead: (value: number) => `${credits(value)} credits`,
+  under: `under the ${estimateRange} estimate`,
+  over: (value: number) =>
+    `${credits(value - estimate.high.value)} over the ${estimateRange} estimate`,
+  pastLimit: (value: number, limit: number) =>
+    `${credits(value - estimate.high.value)} over the estimate, after you let it go past ${credits(limit)}`,
+  details: "Details",
+  /** The real run's Usage row: the two parts add up to the receipt. */
+  breakdown: `Viktor ${credits(SCENARIO.underRun.viktor.value)} · Subagents ${credits(SCENARIO.underRun.subagents.value)} · ${credits(balance.value - SCENARIO.underRun.total.value)} left`,
+} as const;
+
+/** Spec 5.8: paused at the limit. */
+export const PAUSED = {
+  message: (limit: number): RichText => [
+    `Paused at ${credits(limit)} credits, the limit you set. The notes and the commits disagree more than I expected. `,
+    strong(
+      `Finishing should take about ${credits(SCENARIO.limitRun.finishEstimate.value)} more.`,
+    ),
+  ],
+  continueTo: (limit: number) => `Continue, up to ${credits(limit)}`,
+  stopHere: "Stop here",
+  waiting: "Nothing is spent while I wait. If you don't answer, I stay paused.",
+  since: (at: number) => `Waiting since ${formatClock(at)}.`,
+} as const;
+
+/** Spec 5.9: the failed run. */
+export const FAILED = {
+  lead: (value: number) => `Couldn't finish · ${credits(value)} credits.`,
+  detail: `GitHub stopped answering after ${credits(SCENARIO.failedRun.afterMinutes.value)} min. Nothing was written.`,
+  tryAgain: "Try again",
+} as const;
+
+/** Spec 5.10: the demo controls, below the job. */
+export const DEMO: {
+  readonly heading: string;
+  readonly note: string;
+  readonly legend: string;
+  readonly outcomes: Readonly<Record<Outcome, string>>;
+  readonly reset: string;
+} = {
+  heading: "Demo controls",
+  note: "Not part of the proposal. The run is scripted and runs faster than real time.",
+  legend: "How the run ends",
+  outcomes: {
+    under: "Under the estimate (what really happened)",
+    over: "Over the estimate",
+    limit: "Reaches the limit",
+    fails: "Fails",
+  },
+  reset: "Reset",
+};
 
 /** Spec 5.4: what the live region says, milestones only. */
 export function announcement(milestone: Milestone): string {

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { advance, running } from "./run";
 
 for (const width of [360, 768, 1280, 1440]) {
   test(`at ${String(width)}px the banner stays in view and nothing scrolls sideways`, async ({
@@ -34,11 +35,7 @@ for (const width of [360, 768, 1280, 1440]) {
 test.describe("the composer", () => {
   const start = async (page: Page, width: number) => {
     await page.setViewportSize({ width, height: 640 });
-    await page.clock.install();
-    await page.goto("./");
-    await page.clock.runFor(1_600);
-    await page.getByRole("button", { name: "Start", exact: true }).click();
-    await page.clock.runFor(100);
+    await running(page, 100);
   };
   const dockPosition = (page: Page) =>
     page
@@ -60,8 +57,10 @@ test.describe("the composer", () => {
         ).toBeInViewport();
         await expect(page.locator(".count")).toBeInViewport();
       }
-      // At the bottom, the last message sits above the composer, not under it.
-      const last = await page.locator(".bubble").last().boundingBox();
+      // At the bottom, the page's last control sits above the composer, not under it.
+      const last = await page
+        .getByRole("button", { name: "Reset" })
+        .boundingBox();
       const dock = await page.locator(".composer").boundingBox();
       expect((last?.y ?? 0) + (last?.height ?? 0)).toBeLessThanOrEqual(
         dock?.y ?? 0,
@@ -74,7 +73,7 @@ test.describe("the composer", () => {
   }) => {
     await start(page, 360);
     await page.getByRole("button", { name: "Stop" }).click();
-    for (let step = 0; step < 7; step++) await page.clock.runFor(100);
+    await advance(page, 700);
     await expect(page.getByText(/^Stopped after/)).toBeVisible();
     expect(await dockPosition(page)).toBe("sticky");
   });
