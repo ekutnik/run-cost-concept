@@ -144,7 +144,8 @@ export const STOPPED = {
 /** Spec 5.6 and 5.7: Viktor's message when the run is done. */
 export const DONE = {
   ready: `Eva, CHANGELOG.md is ready: all ${credits(repo.releases.value)} releases, v0.1.0 to v1.1.1. Two entries didn't match git (#101, #120); I put both where git has them.`,
-  disagreed: `The release notes and the commits disagreed in ${credits(SCENARIO.overRun.disagreements.value)} places, and I checked each one.`,
+  /** Spec 5.7: in place of `ready` when the run went over the estimate. */
+  readyOver: `Eva, CHANGELOG.md is ready: all ${credits(repo.releases.value)} releases, v0.1.0 to v1.1.1. The notes and the commits disagreed in ${credits(SCENARIO.overRun.disagreements.value)} places; I checked each one and went with git.`,
   file: "CHANGELOG.md",
   fileType: "Markdown",
   suggestion: [

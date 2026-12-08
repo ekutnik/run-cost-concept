@@ -19,10 +19,7 @@ export function DoneMessage({
   const overEstimate = credits > SCENARIO.estimate.high.value;
   return (
     <>
-      <p>
-        {DONE.ready}
-        {overEstimate && ` ${DONE.disagreed}`}
-      </p>
+      <p>{overEstimate ? DONE.readyOver : DONE.ready}</p>
       <div className="file-card">
         <span className="file-icon">
           <FileIcon />

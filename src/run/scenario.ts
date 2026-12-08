@@ -54,7 +54,7 @@ export const SCENARIO = {
   },
   overRun: {
     total: illustrative(1_340),
-    /** "The release notes and the commits disagreed in 4 places." */
+    /** "The notes and the commits disagreed in 4 places." */
     disagreements: illustrative(4),
   },
   /**

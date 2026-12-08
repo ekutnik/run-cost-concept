@@ -29,8 +29,12 @@ test.describe("done, under the estimate (5.6)", () => {
     await expect(breakdown).toBeVisible();
   });
 
-  test("Use Balanced confirms in place", async ({ page }) => {
+  test("Use Balanced confirms in place, and the composer says Balanced until Reset", async ({
+    page,
+  }) => {
     await ending(page, "under");
+    const model = page.locator(".model");
+    await expect(model).toHaveText("Smart");
     await expect(
       page.getByText("Running this again? Balanced costs less"),
     ).toBeVisible();
@@ -41,16 +45,22 @@ test.describe("done, under the estimate (5.6)", () => {
     await expect(
       page.getByRole("button", { name: "Use Balanced for this job" }),
     ).toHaveCount(0);
+    await expect(model).toHaveText("Balanced");
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(model).toHaveText("Smart");
   });
 });
 
 test("done, over the estimate (5.7)", async ({ page }) => {
   await ending(page, "over", 12_000);
+  // Spec 5.7: one sentence about the mismatches, in place of "Two entries".
   await expect(
     page.getByText(
-      "The release notes and the commits disagreed in 4 places, and I checked each one.",
+      "Eva, CHANGELOG.md is ready: all 10 releases, v0.1.0 to v1.1.1. The notes and the commits disagreed in 4 places; I checked each one and went with git.",
+      { exact: true },
     ),
   ).toBeVisible();
+  await expect(page.getByText(/Two entries/)).toHaveCount(0);
   await expect(receipt(page)).toHaveText(
     `1,340 credits 140 over the ${RANGE} estimate`,
   );
@@ -64,7 +74,7 @@ test.describe("paused at the limit (5.8)", () => {
   }) => {
     // The run reaches 1,500 at 8.4 s: just paused.
     await ending(page, "limit", 8_500);
-    await expect(page.getByText("Paused at your limit")).toBeVisible();
+    await expect(page.locator(".step")).toHaveText("Paused");
     await expect(page.locator(".count")).toHaveText(/^1,500 credits/);
     await expect(page.locator(".dot--paused")).toHaveCount(1);
     const meter = page.getByRole("meter");
@@ -96,6 +106,12 @@ test.describe("paused at the limit (5.8)", () => {
     await expect(receipt(page)).toHaveText(
       "1,760 credits 560 over the estimate, after you let it go past 1,500",
     );
+    await expect(
+      page.getByText(
+        "Eva, CHANGELOG.md is ready: all 10 releases, v0.1.0 to v1.1.1. The notes and the commits disagreed in 4 places; I checked each one and went with git.",
+        { exact: true },
+      ),
+    ).toBeVisible();
     // The question stays in the thread, answered.
     await expect(
       page.getByText(/^Paused at 1,500 credits, the limit/),
