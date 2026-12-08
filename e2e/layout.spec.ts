@@ -94,3 +94,21 @@ test.describe("the composer", () => {
     await expect(page.locator(".count-estimate")).toBeHidden();
   });
 });
+
+test("typing focuses the composer box, not the bare textarea", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const textarea = page.getByRole("textbox", { name: "Add to what I'm doing" });
+  const outline = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluate((element) => getComputedStyle(element).outlineStyle);
+  expect(await outline(".composer")).toBe("none");
+  await textarea.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(textarea).toBeFocused();
+  expect(await outline(".composer")).toBe("solid");
+  expect(await outline(".composer-input textarea")).toBe("none");
+});
