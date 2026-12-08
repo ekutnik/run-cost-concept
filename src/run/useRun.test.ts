@@ -83,6 +83,7 @@ describe("useRun's timers", () => {
       after: "running",
       credits: 24,
       elapsedMs: PACE.tickMs * 4 + 50,
+      pausedAt: null,
     });
     expect(vi.getTimerCount()).toBe(0);
   });

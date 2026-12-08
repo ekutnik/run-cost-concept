@@ -70,6 +70,7 @@ describe("estimating", () => {
       after: "estimating",
       credits: 0,
       elapsedMs: 800,
+      pausedAt: null,
     });
   });
 });
@@ -186,6 +187,7 @@ describe("running", () => {
       after: "running",
       credits: 412,
       elapsedMs: 4_000,
+      pausedAt: null,
     });
   });
 
@@ -248,6 +250,25 @@ describe("paused", () => {
       status: "stopped",
       after: "paused",
       credits: 1_500,
+      pausedAt: 1_500,
+    });
+  });
+
+  it("remembers the pause when a run let past it is stopped", () => {
+    const state = play(
+      [
+        { type: "continue" },
+        tick(100),
+        { type: "stop", at: T0 + 9_000 },
+        { type: "stopped" },
+      ],
+      paused(),
+    );
+    expect(state.run).toMatchObject({
+      status: "stopped",
+      after: "running",
+      credits: 1_600,
+      pausedAt: 1_500,
     });
   });
 });

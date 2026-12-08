@@ -51,6 +51,8 @@ interface Stopped {
   readonly after: Stopping["from"]["status"];
   readonly credits: number;
   readonly elapsedMs: number;
+  /** The limit the run paused at on the way, if it did. */
+  readonly pausedAt: number | null;
 }
 
 interface Done {
@@ -129,6 +131,25 @@ export function finalCredits(progress: Progress): number {
   }
 }
 
+/** The limit a run paused at, if it has (spec 5.8). */
+export function pausedAtOf(run: Run): number | null {
+  switch (run.status) {
+    case "paused":
+      return run.credits;
+    case "running":
+    case "done":
+      return run.pastLimit;
+    case "stopping":
+      return pausedAtOf(run.from);
+    case "stopped":
+      return run.pausedAt;
+    case "estimating":
+    case "estimated":
+    case "failed":
+      return null;
+  }
+}
+
 /** Credits spent so far, in any state. */
 export function creditsOf(run: Run): number {
   switch (run.status) {
@@ -202,6 +223,7 @@ function next(state: State, event: RunEvent): Run {
             after: run.from.status,
             credits: creditsOf(run.from),
             elapsedMs: run.elapsedMs,
+            pausedAt: pausedAtOf(run.from),
           }
         : run;
     case "continue":
