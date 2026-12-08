@@ -86,6 +86,8 @@ export interface State {
   readonly limit: number;
   /** The job uses the Balanced preset, chosen on a receipt (spec 5.6). */
   readonly balanced: boolean;
+  /** Send was pressed: say it isn't part of the concept (spec 5.10). */
+  readonly sendNote: boolean;
   readonly run: Run;
 }
 
@@ -103,6 +105,10 @@ export type RunEvent =
   | { readonly type: "retry"; readonly at: number }
   | { readonly type: "setOutcome"; readonly outcome: Outcome }
   | { readonly type: "useBalanced" }
+  /** Send, or Enter in the message box. */
+  | { readonly type: "send" }
+  /** Anything typed in the message box. */
+  | { readonly type: "typed" }
   | { readonly type: "reset"; readonly at: number };
 
 export function initialState(at: number): State {
@@ -110,6 +116,7 @@ export function initialState(at: number): State {
     outcome: "under",
     limit: DEFAULT_LIMIT,
     balanced: false,
+    sendNote: false,
     run: { status: "estimating", startedAt: at },
   };
 }
@@ -148,6 +155,13 @@ export function pausedAtOf(run: Run): number | null {
     case "failed":
       return null;
   }
+}
+
+/** The run has ended: done, stopped or failed (spec 5.10's cue). */
+export function hasEnded(run: Run): boolean {
+  return (
+    run.status === "done" || run.status === "stopped" || run.status === "failed"
+  );
 }
 
 /** Credits spent so far, in any state. */
@@ -253,6 +267,8 @@ function next(state: State, event: RunEvent): Run {
     case "setLimit":
     case "setOutcome":
     case "useBalanced":
+    case "send":
+    case "typed":
     case "reset":
       return run;
   }
@@ -270,11 +286,19 @@ export function reduce(state: State, event: RunEvent): State {
       return state.run.status === "done" && !state.balanced
         ? { ...state, balanced: true }
         : state;
+    case "send":
+      return state.sendNote ? state : { ...state, sendNote: true };
+    case "typed":
+      return state.sendNote ? { ...state, sendNote: false } : state;
     case "reset":
       return { ...initialState(event.at), outcome: state.outcome };
     default: {
       const run = next(state, event);
-      return run === state.run ? state : { ...state, run };
+      if (run === state.run) return state;
+      // The send note goes when a run starts.
+      return event.type === "start"
+        ? { ...state, run, sendNote: false }
+        : { ...state, run };
     }
   }
 }
