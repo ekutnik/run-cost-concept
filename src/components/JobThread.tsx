@@ -1,17 +1,20 @@
-import type { Dispatch } from "react";
-import { announcement, ESTIMATING, JOB, onIt, STOPPED } from "../copy";
+import type { Dispatch, RefObject } from "react";
+import { announcement, ESTIMATING, JOB, onIt } from "../copy";
 import {
   milestoneOf,
+  pausedAtOf,
   type Run,
   type RunEvent,
   type RunStatus,
   type State,
 } from "../run/state";
 import { Composer } from "./Composer";
+import { DoneMessage } from "./DoneMessage";
 import { Estimate } from "./Estimate";
-import { FocusHandoff, useHandOff, useTakeFocus } from "./focus";
+import { FocusHandoff } from "./focus";
 import { Bubble, StatusLine, UserMessage, ViktorMessage } from "./Message";
-import { Receipt } from "./Receipt";
+import { PausedMessage } from "./PausedMessage";
+import { DoneReceipt, FailedReceipt, StoppedReceipt } from "./Receipts";
 import { isActive } from "./RunStrip";
 
 /** Where a run is, counting a stop by what it stopped. */
@@ -26,39 +29,24 @@ function originOf(run: Run): RunStatus {
   }
 }
 
-function StoppedReceipt({
+/** The receipt line under Viktor's last message, once the run has ended. */
+function Ending({
   run,
   dispatch,
 }: {
-  readonly run: Extract<Run, { status: "stopped" }>;
+  readonly run: Run;
   readonly dispatch: Dispatch<RunEvent>;
 }) {
-  const handOff = useHandOff();
-  const startAgain = useTakeFocus<HTMLButtonElement>("startAgain");
-  const atLimit = run.after === "paused";
-  return (
-    <Receipt
-      lead={
-        atLimit
-          ? STOPPED.atLimit(run.credits)
-          : STOPPED.afterRun(run.elapsedMs, run.credits)
-      }
-      detail={atLimit ? STOPPED.nothingWritten : STOPPED.nothingTouched}
-    >
-      <button
-        type="button"
-        className="text-button"
-        ref={startAgain}
-        onClick={() => {
-          // Back to working out the estimate (Stop) or to the estimate (Start).
-          handOff(run.after === "estimating" ? "stop" : "start");
-          dispatch({ type: "retry", at: Date.now() });
-        }}
-      >
-        {STOPPED.startAgain}
-      </button>
-    </Receipt>
-  );
+  switch (run.status) {
+    case "stopped":
+      return <StoppedReceipt run={run} dispatch={dispatch} />;
+    case "done":
+      return <DoneReceipt run={run} />;
+    case "failed":
+      return <FailedReceipt run={run} dispatch={dispatch} />;
+    default:
+      return null;
+  }
 }
 
 /** Viktor's turn: the status line, or the estimate and what follows it. */
@@ -71,19 +59,18 @@ function ViktorTurn({
 }) {
   const { run } = state;
   const origin = originOf(run);
-  const receipt = run.status === "stopped" && (
-    <StoppedReceipt run={run} dispatch={dispatch} />
-  );
+  const ending = <Ending run={run} dispatch={dispatch} />;
 
   if (origin === "estimating") {
     return (
-      <ViktorMessage footer={receipt}>
+      <ViktorMessage footer={ending}>
         {run.status !== "stopped" && <StatusLine>{ESTIMATING}</StatusLine>}
       </ViktorMessage>
     );
   }
+  const pausedAt = pausedAtOf(run);
   return (
-    <ViktorMessage footer={receipt}>
+    <ViktorMessage footer={ending}>
       <Bubble>
         <Estimate
           limit={state.limit}
@@ -102,6 +89,26 @@ function ViktorTurn({
           <p>{onIt(state.limit)}</p>
         </Bubble>
       )}
+      {pausedAt !== null && (
+        <Bubble>
+          <PausedMessage
+            limit={pausedAt}
+            waitingSince={
+              run.status === "paused" ? run.waitingSince : undefined
+            }
+            dispatch={dispatch}
+          />
+        </Bubble>
+      )}
+      {run.status === "done" && (
+        <Bubble>
+          <DoneMessage
+            credits={run.credits}
+            balanced={state.balanced}
+            dispatch={dispatch}
+          />
+        </Bubble>
+      )}
     </ViktorMessage>
   );
 }
@@ -110,9 +117,12 @@ function ViktorTurn({
 export function JobThread({
   state,
   dispatch,
+  headingRef,
 }: {
   readonly state: State;
   readonly dispatch: Dispatch<RunEvent>;
+  /** The job heading: where focus goes after Reset. */
+  readonly headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const milestone = milestoneOf(state.run);
 
@@ -122,7 +132,12 @@ export function JobThread({
         className={isActive(state.run) ? "job job--active" : "job"}
         aria-labelledby="job-heading"
       >
-        <h2 id="job-heading" className="job-title">
+        <h2
+          id="job-heading"
+          className="job-title"
+          ref={headingRef}
+          tabIndex={-1}
+        >
           {JOB.title}
         </h2>
         <div className="thread">

@@ -58,3 +58,39 @@ export function SendIcon() {
     </svg>
   );
 }
+
+/** The arrow on Viktor's choice buttons ("→ Keep them out"). */
+export function ArrowIcon() {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M3 8h10M9 4l4 4-4 4" />
+    </svg>
+  );
+}
+
+export function FileIcon() {
+  return (
+    <svg
+      className="icon icon--file"
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 1.5h5l3 3v10H4z" />
+      <path d="M6.5 8h3M6.5 10.5h3" />
+    </svg>
+  );
+}
