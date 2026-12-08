@@ -12,11 +12,12 @@ export function formatCredits(value: number): string {
 }
 
 /**
- * 700, 1200 → "700–1,200", with an en dash. A word joiner (U+2060) after
- * the dash holds it to the next number, so a range never wraps.
+ * 700, 1200 → "700 – 1,200": an en dash with a space either side. The
+ * spaces are no-break spaces (U+00A0), and a word joiner (U+2060) after the
+ * dash stops the break browsers otherwise allow there, so a range never wraps.
  */
 export function formatRange(low: number, high: number): string {
-  return `${formatCredits(low)}–⁠${formatCredits(high)}`;
+  return `${formatCredits(low)}\u00a0–\u2060\u00a0${formatCredits(high)}`;
 }
 
 /** 1507 of 10000 → "15%". */

@@ -493,7 +493,7 @@ button {
   font-weight: var(--weight-medium);
 }
 
-/* " · estimate 700–1,200": explains the meter's band where there is room. */
+/* " · estimate 700 – 1,200": explains the meter's band where there is room. */
 .count-estimate {
   display: none;
   color: var(--quiet);

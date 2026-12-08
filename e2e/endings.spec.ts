@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { advance, ending, ENDING, estimated, open, CUE } from "./run";
 
-const RANGE = "700–\u20601,200";
+const RANGE = "700\u00a0–\u2060\u00a01,200";
 const receipt = (page: Page) => page.locator(".receipt-line");
 const live = (page: Page) => page.getByRole("status");
 
