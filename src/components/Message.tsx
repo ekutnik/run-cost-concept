@@ -11,9 +11,16 @@ export function UserMessage({ children }: { readonly children: ReactNode }) {
 }
 
 /** One of Viktor's bubbles. Shown in full when it appears (see reveal.ts). */
-export function Bubble({ children }: { readonly children: ReactNode }) {
+export function Bubble({
+  id,
+  children,
+}: {
+  /** For a bubble other controls bring into view. */
+  readonly id?: string;
+  readonly children: ReactNode;
+}) {
   return (
-    <div className="bubble" data-reveal="">
+    <div className="bubble" id={id} data-reveal="">
       {children}
     </div>
   );
