@@ -1,0 +1,95 @@
+/**
+ * The terms concept's state (spec v2 section 7). What Eva said, in order:
+ * the thread shows Viktor's replies in that order, and the terms are derived
+ * from it. The reducer below is the only place it changes. No timers.
+ */
+
+/** Viktor's two open questions, in the thread's order. */
+export type Question = "docs" | "friday";
+export const QUESTIONS: readonly Question[] = ["docs", "friday"];
+
+export type DocsAnswer = "out" | "back";
+export type FridayAnswer = "here11" | "here15" | "routine";
+
+/** One of Eva's answers, and when she gave it (a clock reading in ms). */
+export type Said =
+  | {
+      readonly question: "docs";
+      readonly answer: DocsAnswer;
+      readonly at: number;
+    }
+  | {
+      readonly question: "friday";
+      readonly answer: FridayAnswer;
+      readonly at: number;
+    };
+
+export interface TermsState {
+  readonly said: readonly Said[];
+  /** Send was pressed: the line under the message box says why not. */
+  readonly sendNote: boolean;
+}
+
+export type TermsEvent =
+  | {
+      readonly type: "answerDocs";
+      readonly answer: DocsAnswer;
+      readonly at: number;
+    }
+  | {
+      readonly type: "answerFriday";
+      readonly answer: FridayAnswer;
+      readonly at: number;
+    }
+  /** Send or Enter in the message box: nothing is sent. */
+  | { readonly type: "refuseSend" }
+  /** Anything typed in the message box. */
+  | { readonly type: "typed" };
+
+export const initialTerms: TermsState = { said: [], sendNote: false };
+
+/** Eva's answer to `question`, or undefined while it is open. */
+export function answerTo<Q extends Question>(
+  state: TermsState,
+  question: Q,
+): Extract<Said, { question: Q }> | undefined {
+  return state.said.find(
+    (said): said is Extract<Said, { question: Q }> =>
+      said.question === question,
+  );
+}
+
+/** The questions still waiting on Eva, in the thread's order. */
+export function openQuestions(state: TermsState): readonly Question[] {
+  return QUESTIONS.filter(
+    (question) => answerTo(state, question) === undefined,
+  );
+}
+
+/** Adds an answer; a question already answered keeps its first answer. */
+function answer(state: TermsState, said: Said): TermsState {
+  return answerTo(state, said.question) === undefined
+    ? { ...state, said: [...state.said, said] }
+    : state;
+}
+
+export function reduce(state: TermsState, event: TermsEvent): TermsState {
+  switch (event.type) {
+    case "answerDocs":
+      return answer(state, {
+        question: "docs",
+        answer: event.answer,
+        at: event.at,
+      });
+    case "answerFriday":
+      return answer(state, {
+        question: "friday",
+        answer: event.answer,
+        at: event.at,
+      });
+    case "refuseSend":
+      return state.sendNote ? state : { ...state, sendNote: true };
+    case "typed":
+      return state.sendNote ? { ...state, sendNote: false } : state;
+  }
+}
