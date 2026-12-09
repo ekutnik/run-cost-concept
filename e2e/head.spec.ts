@@ -4,7 +4,7 @@ test("the page describes itself and has a favicon and a link preview", async ({
   page,
   request,
 }) => {
-  await page.goto("./");
+  await page.goto("./#cost");
   const meta = (selector: string) =>
     page.locator(`head meta[${selector}]`).getAttribute("content");
   expect(await meta('name="description"')).toContain(

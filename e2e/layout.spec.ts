@@ -6,7 +6,7 @@ for (const width of [360, 768, 1280, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 640 });
-    await page.goto("./");
+    await page.goto("./#cost");
     await page.mouse.wheel(0, 2000);
     const banner = page.getByRole("banner");
     await expect(banner).toBeInViewport();
@@ -23,7 +23,7 @@ for (const width of [360, 768, 1280, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 640 });
-    await page.goto("./");
+    await page.goto("./#cost");
     const range = page.locator(".problem strong", { hasText: "1,200" });
     const lines = await range.evaluate(
       (element) => element.getClientRects().length,
@@ -106,7 +106,7 @@ test.describe("the composer", () => {
 test("typing focuses the composer box, not the bare textarea", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#cost");
   const textarea = page.getByRole("textbox", { name: "Add to what I'm doing" });
   const outline = (selector: string) =>
     page
