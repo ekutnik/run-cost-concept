@@ -13,7 +13,7 @@ test("the page describes itself and has a favicon and a link preview", async ({
     page.locator(`head meta[${selector}]`).getAttribute("content");
   // Link previews can't see the hash: the page describes the terms concept.
   expect(await meta('name="description"')).toBe(
-    "A concept for Viktor Jobs: what you and Viktor agreed about a job, shown inside the job. With an earlier concept on what a run costs.",
+    "A concept for Viktor Jobs: what you and Viktor agreed about a job, shown inside the job. A prototype by Eva Kutnik, not made by or affiliated with Viktor.",
   );
   expect(await meta('property="og:description"')).toBe(
     await meta('name="description"'),
