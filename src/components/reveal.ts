@@ -1,6 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 
-/** Space kept between a revealed message and the composer or the banner. */
+/** Space kept between a revealed message and the composer or the ceiling. */
 const MARGIN = 16;
 
 /**
@@ -9,29 +9,51 @@ const MARGIN = 16;
  */
 const FOLLOWS_ON = 32;
 
+/** What a new message must stay between, as CSS selectors. */
+export interface Bounds {
+  /** The sticky composer (or the dock it sits in): the bottom edge. */
+  readonly floor: string;
+  /** The sticky banner or header: the top edge. */
+  readonly ceiling: string;
+}
+
 /**
  * Spec section 7: new messages are never hidden. After each render, finds
  * Viktor's messages and receipt lines (marked `data-reveal`) that weren't
  * there before. If they aren't fully visible above the composer, scrolls
  * just enough to show them, as chat apps do. Never scrolls for anything
- * else: not when the composer is off screen, and not when the person has
- * scrolled up away from the end of the thread.
+ * else: not for what is there when the page opens, not when the composer is
+ * off screen, and not when the person has scrolled up away from the end of
+ * the thread.
  */
-export function useRevealNew(containerRef: RefObject<HTMLElement | null>) {
-  const seenRef = useRef(new WeakSet<Element>());
+export function useRevealNew(
+  containerRef: RefObject<HTMLElement | null>,
+  bounds: Bounds,
+) {
+  const seenRef = useRef<WeakSet<Element> | null>(null);
   useEffect(() => {
     const container = containerRef.current;
     if (container === null) return;
-    const added = [...container.querySelectorAll("[data-reveal]")].filter(
-      (element) => !seenRef.current.has(element),
-    );
-    for (const element of added) seenRef.current.add(element);
-    if (added.length > 0) reveal(container, added);
+    const marked = [...container.querySelectorAll("[data-reveal]")];
+    if (seenRef.current === null) {
+      seenRef.current = new WeakSet(marked);
+      return;
+    }
+    const seen = seenRef.current;
+    const added = marked.filter((element) => !seen.has(element));
+    for (const element of added) seen.add(element);
+    if (added.length > 0) reveal(added, bounds);
   });
 }
 
-function reveal(container: HTMLElement, added: readonly Element[]) {
-  const composer = container.querySelector(".composer-dock");
+/** The bottom edge of the ceiling, plus the margin kept under it. */
+function ceilingOf(bounds: Bounds): number {
+  const ceiling = document.querySelector(bounds.ceiling);
+  return (ceiling?.getBoundingClientRect().bottom ?? 0) + MARGIN;
+}
+
+function reveal(added: readonly Element[], bounds: Bounds) {
+  const composer = document.querySelector(bounds.floor);
   if (composer === null) return;
   const floor = composer.getBoundingClientRect().top;
   // The composer is below the screen: the person is reading something else.
@@ -44,11 +66,27 @@ function reveal(container: HTMLElement, added: readonly Element[]) {
   // scrolled up, and the page stays where they put it.
   if (top > floor + FOLLOWS_ON) return;
 
-  const banner = document.querySelector(".banner");
-  const ceiling = (banner?.getBoundingClientRect().bottom ?? 0) + MARGIN;
   // Just enough to show the bottom, but never past the new message's top.
-  const by = Math.min(bottom + MARGIN - floor, top - ceiling);
-  if (by <= 0) return;
+  const by = Math.min(bottom + MARGIN - floor, top - ceilingOf(bounds));
+  if (by > 0) scrollPageBy(by);
+}
+
+/**
+ * Brings `element` into view with its top just under the ceiling, unless it
+ * is already wholly between the ceiling and the floor.
+ */
+export function showUnder(element: Element, bounds: Bounds) {
+  const box = element.getBoundingClientRect();
+  const ceiling = ceilingOf(bounds);
+  const floor =
+    document.querySelector(bounds.floor)?.getBoundingClientRect().top ??
+    window.innerHeight;
+  if (box.top >= ceiling && box.bottom <= floor) return;
+  scrollPageBy(box.top - ceiling);
+}
+
+/** Scrolls the page, smoothly unless reduced motion is on. */
+function scrollPageBy(by: number) {
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollBy({ top: by, behavior: still ? "instant" : "smooth" });
 }
