@@ -22,6 +22,7 @@ export function JobDetails({
 }) {
   const docs = answerTo(state, "docs");
   const friday = answerTo(state, "friday");
+  const limit = answerTo(state, "limit");
   const close = () => {
     ref.current?.close();
   };
@@ -109,7 +110,13 @@ export function JobDetails({
           </Term>
           <Term label={DETAILS.labels.credits}>
             <Item source={DETAILS.source.estimate}>{DETAILS.estimate}</Item>
-            <Item>{DETAILS.used}</Item>
+            {limit === undefined ? (
+              <Item>{DETAILS.used}</Item>
+            ) : (
+              <Item source={DETAILS.source.set(limit.at)}>
+                {DETAILS.usedWithLimit}
+              </Item>
+            )}
             <Item>{DETAILS.nothingSpent}</Item>
           </Term>
         </dl>

@@ -12,6 +12,7 @@ export function ComposerShell({
   children,
   model,
   note,
+  sendable = false,
   onSend,
 }: {
   /** Along the box's top edge, above the text box. */
@@ -21,6 +22,8 @@ export function ComposerShell({
   readonly model: string;
   /** The line under the box, if Send was pressed. */
   readonly note: string | null;
+  /** Send can send something (spec v2 5.6); otherwise it looks unavailable. */
+  readonly sendable?: boolean;
   readonly onSend: () => void;
 }) {
   return (
@@ -38,8 +41,8 @@ export function ComposerShell({
               type="button"
               className="send"
               aria-label={COMPOSER.send}
-              aria-disabled="true"
-              title={COMPOSER.notInConcept}
+              aria-disabled={sendable ? undefined : "true"}
+              title={sendable ? undefined : COMPOSER.notInConcept}
               onClick={onSend}
             >
               <SendIcon />
