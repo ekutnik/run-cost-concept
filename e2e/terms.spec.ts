@@ -442,6 +442,59 @@ test.describe("Job details", () => {
   }
 });
 
+test.describe("Job details keeps its title row and footer in view", () => {
+  for (const [width, height] of [
+    [1280, 800],
+    [360, 740],
+  ] as const) {
+    test(`at ${String(width)}×${String(height)} only the terms scroll`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openTerms(page);
+      await line(page).click();
+      const dialog = details(page);
+      const head = dialog.locator(".details-head");
+      const foot = dialog.locator(".details-foot");
+      const terms = dialog.getByRole("region", {
+        name: "Terms · What Viktor understood from your words.",
+      });
+      await expect(head).toBeInViewport({ ratio: 1 });
+      await expect(foot).toBeInViewport({ ratio: 1 });
+      await expect(foot).toContainText(
+        "To change a term, tell Viktor in the job.",
+      );
+      // The terms are taller than the room left, so they scroll.
+      expect(
+        await terms.evaluate(
+          (element) => element.scrollHeight > element.clientHeight,
+        ),
+      ).toBe(true);
+
+      // From the keyboard: the terms take focus and scroll to the end.
+      await terms.focus();
+      await page.keyboard.press("End");
+      await expect
+        .poll(() =>
+          terms.evaluate(
+            (element) =>
+              element.scrollTop + element.clientHeight >=
+              element.scrollHeight - 1,
+          ),
+        )
+        .toBe(true);
+      await expect(head).toBeInViewport({ ratio: 1 });
+      await expect(foot).toBeInViewport({ ratio: 1 });
+      // Nothing scrolls behind the title row or the footer.
+      const [h, t, f] = await Promise.all(
+        [head, terms, foot].map((part) => part.boundingBox()),
+      );
+      expect(t?.y ?? 0).toBeGreaterThanOrEqual((h?.y ?? 0) + (h?.height ?? 0));
+      expect((t?.y ?? 0) + (t?.height ?? 0)).toBeLessThanOrEqual(f?.y ?? 0);
+    });
+  }
+});
+
 test.describe("Catch up", () => {
   test("counts the open questions and goes to the first, then the next", async ({
     page,

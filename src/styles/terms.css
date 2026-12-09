@@ -120,7 +120,10 @@
   background: var(--bubble);
 }
 
-/* Job details: a modal dialog that scrolls inside on small screens. */
+/*
+ * Job details: a modal dialog. When it is taller than the screen, the title
+ * row and the footer stay put and only the terms scroll between them.
+ */
 .details {
   width: min(35rem, 100% - 2 * var(--space-16));
   max-width: none;
@@ -136,6 +139,26 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
+  overflow: hidden;
+}
+
+.details-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  overflow-y: auto;
+}
+
+/* Inside the dialog's edge, where an outside ring would be cut off. */
+.details-body:focus-visible {
+  outline-offset: calc(-1 * var(--space-4) / 2);
+}
+
+.details-head,
+.details-foot {
+  flex: none;
 }
 
 .details::backdrop {
