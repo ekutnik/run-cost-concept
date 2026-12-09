@@ -1,11 +1,14 @@
 import { NAV } from "../terms/copy";
 import type { View } from "../view";
 
-/** Spec v2 5.1: the two concepts, under the banner. Not sticky. */
+/**
+ * Spec v2 5.1: the two concepts, under the banner, in the order they were
+ * made: v1, then v2. Not sticky.
+ */
 export function ConceptNav({ current }: { readonly current: View }) {
   const links = [
-    { view: "terms", ...NAV.terms },
     { view: "cost", ...NAV.cost },
+    { view: "terms", ...NAV.terms },
   ] as const;
   return (
     <nav className="concepts" aria-label={NAV.label}>
