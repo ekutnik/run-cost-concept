@@ -6,7 +6,7 @@ for (const width of [360, 768, 1280, 1440]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 640 });
-    await page.goto("./");
+    await page.goto("./#cost");
     await page.mouse.wheel(0, 2000);
     const banner = page.getByRole("banner");
     await expect(banner).toBeInViewport();
@@ -19,11 +19,33 @@ for (const width of [360, 768, 1280, 1440]) {
     expect(overflow).toBe(0);
   });
 
-  test(`at ${String(width)}px the estimate range stays on one line`, async ({
+  test(`at ${String(width)}px the terms concept doesn't scroll sideways, Job details open or not`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 640 });
     await page.goto("./");
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+    expect(await overflow()).toBe(0);
+    await page.getByRole("button", { name: /^Terms: / }).click();
+    const dialog = page.getByRole("dialog");
+    expect(await overflow()).toBe(0);
+    const box = await dialog.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(16);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width - 16);
+    // It scrolls inside when it is taller than the screen.
+    expect(
+      await dialog.evaluate((element) => getComputedStyle(element).overflowY),
+    ).not.toBe("visible");
+  });
+
+  test(`at ${String(width)}px the estimate range stays on one line`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("./#cost");
     const range = page.locator(".problem strong", { hasText: "1,200" });
     const lines = await range.evaluate(
       (element) => element.getClientRects().length,
@@ -106,7 +128,7 @@ test.describe("the composer", () => {
 test("typing focuses the composer box, not the bare textarea", async ({
   page,
 }) => {
-  await page.goto("./");
+  await page.goto("./#cost");
   const textarea = page.getByRole("textbox", { name: "Add to what I'm doing" });
   const outline = (selector: string) =>
     page

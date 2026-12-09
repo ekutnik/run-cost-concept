@@ -1,7 +1,7 @@
 import type { Dispatch } from "react";
 import { COMPOSER } from "../copy";
 import type { Run, RunEvent } from "../run/state";
-import { ChevronIcon, SendIcon } from "./icons";
+import { ComposerShell, sendOnEnter } from "./ComposerShell";
 import { isActive, RunStrip } from "./RunStrip";
 
 /**
@@ -23,53 +23,25 @@ export function Composer({
   readonly sendNote: boolean;
   readonly dispatch: Dispatch<RunEvent>;
 }) {
+  const send = () => {
+    dispatch({ type: "send" });
+  };
   return (
-    <div className="composer-dock">
-      <div className="composer">
-        {isActive(run) && <RunStrip run={run} dispatch={dispatch} />}
-        <div className="composer-input">
-          <textarea
-            aria-label={COMPOSER.placeholder}
-            placeholder={COMPOSER.placeholder}
-            rows={1}
-            onChange={() => {
-              dispatch({ type: "typed" });
-            }}
-            onKeyDown={(event) => {
-              if (
-                event.key !== "Enter" ||
-                event.shiftKey ||
-                event.nativeEvent.isComposing
-              )
-                return;
-              event.preventDefault();
-              dispatch({ type: "send" });
-            }}
-          />
-          <div className="composer-row">
-            <span className="model" title={COMPOSER.notInConcept}>
-              {balanced ? COMPOSER.balancedModel : COMPOSER.model}
-              <ChevronIcon />
-            </span>
-            <button
-              type="button"
-              className="send"
-              aria-label={COMPOSER.send}
-              aria-disabled="true"
-              title={COMPOSER.notInConcept}
-              onClick={() => {
-                dispatch({ type: "send" });
-              }}
-            >
-              <SendIcon />
-            </button>
-          </div>
-        </div>
-      </div>
-      {/* Always in the page, so the line is announced when it appears. */}
-      <p className="send-note quiet small" aria-live="polite">
-        {sendNote && COMPOSER.unavailable}
-      </p>
-    </div>
+    <ComposerShell
+      top={isActive(run) && <RunStrip run={run} dispatch={dispatch} />}
+      model={balanced ? COMPOSER.balancedModel : COMPOSER.model}
+      note={sendNote ? COMPOSER.unavailable : null}
+      onSend={send}
+    >
+      <textarea
+        aria-label={COMPOSER.placeholder}
+        placeholder={COMPOSER.placeholder}
+        rows={1}
+        onChange={() => {
+          dispatch({ type: "typed" });
+        }}
+        onKeyDown={sendOnEnter(send)}
+      />
+    </ComposerShell>
   );
 }

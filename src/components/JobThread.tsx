@@ -20,6 +20,9 @@ import { useRevealNew } from "./reveal";
 import { DoneReceipt, FailedReceipt, StoppedReceipt } from "./Receipts";
 import { isActive } from "./RunStrip";
 
+/** New messages stay between the banner and the composer. */
+const COST_BOUNDS = { floor: ".composer-dock", ceiling: ".banner" } as const;
+
 /** Where a run is, counting a stop by what it stopped. */
 function originOf(run: Run): RunStatus {
   switch (run.status) {
@@ -132,7 +135,7 @@ export function JobThread({
   const headingRef = useRef<HTMLHeadingElement>(null);
   // Spec section 7: new messages are never hidden.
   const jobRef = useRef<HTMLElement>(null);
-  useRevealNew(jobRef);
+  useRevealNew(jobRef, COST_BOUNDS);
 
   return (
     <FocusHandoff>

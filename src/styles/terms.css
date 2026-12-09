@@ -1,0 +1,260 @@
+/* The terms concept (spec v2): its job header, thread, dock and dialog. */
+
+/*
+ * The title and the terms line stick just under the banner while the
+ * thread scrolls (TermsJob sets `top` to the banner's height). The padding
+ * keeps the title off the banner once stuck.
+ */
+.terms-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: calc(-1 * var(--space-12));
+  padding-top: var(--space-12);
+  background: var(--bg);
+}
+
+.terms-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+/* The line: quiet, between two rules, a chevron at the right edge. */
+.terms-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-8) 0;
+  border: 0;
+  border-block: 1px solid var(--line);
+  background: transparent;
+  color: var(--quiet);
+  font-size: var(--text-small);
+  text-align: left;
+}
+
+.terms-line:hover {
+  color: var(--ink);
+}
+
+/* Each part, with the separator before it, wraps as one: no row ends in a dot. */
+.terms-parts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+}
+
+.terms-part {
+  white-space: nowrap;
+}
+
+/* Under 40rem: one row, clipped at the end. The schedule comes first. */
+@media (max-width: 39.9375rem) {
+  .terms-parts {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* The one term in colour: waiting on an answer. */
+.unsettled {
+  color: var(--violet-text);
+  font-weight: var(--weight-medium);
+}
+
+/* Date lines in the thread: "Tue 8 Dec", "Today". */
+.thread-date {
+  margin: 0;
+  align-self: center;
+  color: var(--quiet);
+  font-size: var(--text-label);
+}
+
+/* "Terms updated." under a reply. */
+.reply-footer {
+  margin: 0;
+  padding: 0 var(--space-4);
+}
+
+/* Catch up and the message box stick together at the bottom of the job. */
+.terms-dock {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  background: var(--bg);
+}
+
+.terms-dock .composer-dock {
+  position: static;
+}
+
+/* Catch up: Viktor's chip, fully rounded, the count in quiet text. */
+.catch-up {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--control-line);
+  border-radius: calc(var(--control-height) / 2);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.catch-up:hover {
+  background: var(--bubble);
+}
+
+/* Job details: a modal dialog that scrolls inside on small screens. */
+.details {
+  width: min(35rem, 100% - 2 * var(--space-16));
+  max-width: none;
+  max-height: calc(100% - 2 * var(--space-16));
+  padding: var(--space-16) var(--space-24);
+  border: 0;
+  border-radius: var(--radius-dialog);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.details[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.details::backdrop {
+  background: var(--scrim);
+}
+
+.details-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.details-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--quiet);
+}
+
+.close:hover {
+  background: var(--bubble);
+  color: var(--ink);
+}
+
+.details-heading {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.details-heading .quiet {
+  font-weight: var(--weight-regular);
+}
+
+/* The terms: label left in a 6rem column, value right, a rule between. */
+.terms {
+  margin: 0;
+}
+
+.term {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--line);
+}
+
+.term:first-child {
+  padding-top: var(--space-4);
+  border-top: 0;
+}
+
+/* The label's line box matches the value's, so they start level. */
+.term dt {
+  color: var(--quiet);
+  font-size: var(--text-label);
+  line-height: calc(var(--text-body) * var(--leading));
+}
+
+.term dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.term-item p {
+  margin: 0;
+}
+
+.term-row {
+  display: block;
+}
+
+.term-source {
+  color: var(--quiet);
+  font-size: var(--text-label);
+}
+
+/* Under 30rem the label sits above its value. */
+@media (max-width: 29.9375rem) {
+  .term {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-4);
+  }
+}
+
+/* "See the question": a text button in the sentence, like Viktor's links. */
+.inline-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.details-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.details-foot p {
+  margin: 0;
+}

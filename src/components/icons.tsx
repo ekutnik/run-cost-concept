@@ -42,6 +42,40 @@ export function ChevronIcon() {
   );
 }
 
+/** At the right end of the terms line: it opens Job details. */
+export function ChevronRightIcon() {
+  return (
+    <svg
+      className="icon icon--chevron"
+      aria-hidden="true"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4.5 3l3 3-3 3" />
+    </svg>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    >
+      <path d="M2 2l10 10M12 2L2 12" />
+    </svg>
+  );
+}
+
 export function SendIcon() {
   return (
     <svg

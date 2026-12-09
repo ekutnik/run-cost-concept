@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { App } from "./App";
+import { Prototype } from "./App";
 import { BANNER, ESTIMATING, PROBLEM, STRIP } from "./copy";
 
-const html = renderToStaticMarkup(<App />);
+const html = renderToStaticMarkup(<Prototype view="cost" />);
 const escape = (value: string) =>
   value.replaceAll("&", "&amp;").replaceAll("'", "&#x27;");
 /** The page's text, without tags. */

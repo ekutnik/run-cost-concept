@@ -27,6 +27,7 @@
   --violet: #8554fd; /* meter fill: 3.6:1 on --line */
   --band: #ad9cf3; /* estimate range on the meter: supplementary, the count is always in text */
   --lavender: #e4e0f2; /* avatar background */
+  --scrim: rgb(26 24 42 / 0.32); /* behind Job details: --user-bubble at 32% */
   --ok: #35966a; /* check icons and the activity dot only, never text: 3.7:1 on --bg */
 
   /* Type: the system font, as Viktor uses. */
@@ -54,6 +55,7 @@
   --radius-composer: 1rem; /* 16px */
   --radius-card: 0.75rem; /* 12px: the file card */
   --radius-control: 0.5rem; /* 8px: buttons */
+  --radius-dialog: 1rem; /* 16px: Job details */
   --control-height: 2rem; /* 32px */
   --meter-height: 3px;
 
