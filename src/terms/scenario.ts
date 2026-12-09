@@ -14,6 +14,10 @@ export interface Fact<T> {
 }
 
 const real = <T>(value: T): Fact<T> => ({ value, source: "real" });
+const illustrative = <T>(value: T): Fact<T> => ({
+  value,
+  source: "illustrative",
+});
 
 /** Where a rule came from: Eva's request, or Viktor's own addition. */
 export type Origin = "request" | "viktor";
@@ -59,6 +63,8 @@ export const TERMS_SCENARIO = {
   ]),
   /** Viktor's own estimate ("my guess"), credits a run. */
   estimate: { low: real(150), high: real(300) },
+  /** The limit in the message box's suggested sentence. */
+  limit: illustrative(300),
   /** As Viktor reported on 9 Dec. */
   usedSoFar: real(1_291),
   /** The answer that listed the terms: its row in Usage, 9 Dec 20:42. */

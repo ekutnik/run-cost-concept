@@ -1,10 +1,23 @@
 import { useId, type ReactNode } from "react";
 import { JOB } from "../copy";
 
-/** My message: a dark bubble on the right. */
-export function UserMessage({ children }: { readonly children: ReactNode }) {
+/**
+ * My message: a dark bubble on the right. One just sent from the message
+ * box is brought into view with Viktor's reply, wherever the page was.
+ */
+export function UserMessage({
+  sent = false,
+  children,
+}: {
+  readonly sent?: boolean;
+  readonly children: ReactNode;
+}) {
   return (
-    <article className="message message--user" aria-label={JOB.you}>
+    <article
+      className="message message--user"
+      aria-label={JOB.you}
+      data-reveal={sent ? "sent" : undefined}
+    >
       <p className="bubble bubble--user">{children}</p>
     </article>
   );

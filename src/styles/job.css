@@ -613,3 +613,9 @@ button {
 .send[aria-disabled="true"] {
   cursor: not-allowed;
 }
+
+/* Send that can send (spec v2 5.6): ink, as in Viktor. */
+.send:not([aria-disabled="true"]) {
+  background: var(--ink);
+  color: var(--bg);
+}

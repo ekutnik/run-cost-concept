@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   between,
   button,
@@ -442,6 +442,59 @@ test.describe("Job details", () => {
   }
 });
 
+test.describe("Job details keeps its title row and footer in view", () => {
+  for (const [width, height] of [
+    [1280, 800],
+    [360, 740],
+  ] as const) {
+    test(`at ${String(width)}×${String(height)} only the terms scroll`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openTerms(page);
+      await line(page).click();
+      const dialog = details(page);
+      const head = dialog.locator(".details-head");
+      const foot = dialog.locator(".details-foot");
+      const terms = dialog.getByRole("region", {
+        name: "Terms · What Viktor understood from your words.",
+      });
+      await expect(head).toBeInViewport({ ratio: 1 });
+      await expect(foot).toBeInViewport({ ratio: 1 });
+      await expect(foot).toContainText(
+        "To change a term, tell Viktor in the job.",
+      );
+      // The terms are taller than the room left, so they scroll.
+      expect(
+        await terms.evaluate(
+          (element) => element.scrollHeight > element.clientHeight,
+        ),
+      ).toBe(true);
+
+      // From the keyboard: the terms take focus and scroll to the end.
+      await terms.focus();
+      await page.keyboard.press("End");
+      await expect
+        .poll(() =>
+          terms.evaluate(
+            (element) =>
+              element.scrollTop + element.clientHeight >=
+              element.scrollHeight - 1,
+          ),
+        )
+        .toBe(true);
+      await expect(head).toBeInViewport({ ratio: 1 });
+      await expect(foot).toBeInViewport({ ratio: 1 });
+      // Nothing scrolls behind the title row or the footer.
+      const [h, t, f] = await Promise.all(
+        [head, terms, foot].map((part) => part.boundingBox()),
+      );
+      expect(t?.y ?? 0).toBeGreaterThanOrEqual((h?.y ?? 0) + (h?.height ?? 0));
+      expect((t?.y ?? 0) + (t?.height ?? 0)).toBeLessThanOrEqual(f?.y ?? 0);
+    });
+  }
+});
+
 test.describe("Catch up", () => {
   test("counts the open questions and goes to the first, then the next", async ({
     page,
@@ -473,71 +526,305 @@ test.describe("Catch up", () => {
   });
 });
 
+const SENTENCE = "Check in with me before a run spends more than 300 credits.";
+const box = (page: Page) =>
+  page.getByRole("textbox", { name: "Message Viktor" });
+const suggestion = (page: Page) =>
+  page.getByRole("button", { name: `Use the suggestion: ${SENTENCE}` });
+const refused = (page: Page) =>
+  page.getByText("Only the suggested message can be sent in this concept.", {
+    exact: true,
+  });
+
+/** After the limit sentence is sent: everywhere the limit shows. */
+async function expectLimitSet(page: Page) {
+  await expect(page.locator(".thread .bubble--user").last()).toHaveText(
+    SENTENCE,
+  );
+  await expect(
+    page.getByText(
+      "Done. If a run is about to pass 300 credits, I'll pause and ask first.",
+    ),
+  ).toBeVisible();
+  await expect(box(page)).toHaveValue("");
+  await expect(suggestion(page)).toHaveCount(0);
+  await expect(status(page)).toHaveText(
+    "Terms updated: asks before a run passes 300 credits.",
+  );
+  expect(await lineName(page)).toBe(
+    "Terms: Fridays, 2 runs set · Asks before posting · Asks at 300 credits a run",
+  );
+  await line(page).click();
+  await expect(details(page).locator(".term").nth(4).locator("dd")).toHaveText(
+    "About 150 –\u2060 300 a runViktor's estimate1,291 used so far. Asks before a run passes 300.Set today, 22:14Nothing is spent while Viktor waits on you.",
+  );
+  await page.keyboard.press("Escape");
+}
+
 test.describe("the message box", () => {
-  test("has no placeholder, and says sending isn't part of the concept", async ({
+  test("has no placeholder; it suggests the limit sentence", async ({
     page,
   }) => {
     await openTerms(page);
-    const box = page.getByRole("textbox", { name: "Message Viktor" });
-    await expect(box).not.toHaveAttribute("placeholder");
+    await expect(box(page)).not.toHaveAttribute("placeholder");
     await expect(page.getByText("Add to what I'm doing")).toHaveCount(0);
     await expect(page.locator(".model")).toHaveText("Smart");
-    const note = page.getByText(
-      "Sending a message isn't part of this concept.",
-      { exact: true },
+    // Seen: the sentence and a Tab chip. Heard: "Use the suggestion: …".
+    await expect(suggestion(page)).toHaveText(
+      `Use the suggestion: ${SENTENCE} Tab`,
     );
-    await box.fill("Check in first");
-    await box.press("Enter");
-    await expect(note).toBeVisible();
-    await expect(box).toHaveValue("Check in first");
-    await box.press("s");
-    await expect(note).toHaveCount(0);
-    await button(page, "Send").click({ force: true });
-    await expect(note).toBeVisible();
+    await expect(suggestion(page).locator(".key")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    await expect(suggestion(page)).toHaveCSS("font-style", "italic");
+    await expect(box(page)).toHaveAccessibleDescription(
+      "Press Tab to use the suggestion.",
+    );
+    // Send can send here: not unavailable, and ink.
+    const send = button(page, "Send");
+    await expect(send).not.toHaveAttribute("aria-disabled");
+    await expect(send).toHaveCSS("background-color", "rgb(39, 39, 42)");
+  });
+
+  test("Tab takes the suggestion, Enter sends it", async ({ page }) => {
+    await openTerms(page);
+    await box(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(box(page)).toBeFocused();
+    await expect(box(page)).toHaveValue(SENTENCE);
+    await expect(suggestion(page)).toHaveCount(0);
+    await expect(box(page)).not.toHaveAttribute("aria-describedby");
+    await page.keyboard.press("Enter");
+    await expect(box(page)).toBeFocused();
+    await expectLimitSet(page);
+  });
+
+  test("a click takes the suggestion, Send sends it", async ({ page }) => {
+    await openTerms(page);
+    await suggestion(page).click();
+    await expect(box(page)).toBeFocused();
+    await expect(box(page)).toHaveValue(SENTENCE);
+    await button(page, "Send").click();
+    await expectLimitSet(page);
+  });
+
+  test("the sentence with spaces at either end still counts", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await box(page).fill(`  ${SENTENCE} `);
+    await box(page).press("Enter");
+    await expect(status(page)).toHaveText(
+      "Terms updated: asks before a run passes 300 credits.",
+    );
+  });
+
+  test("other text isn't sent, and the line under the box says why", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await box(page).fill("Check in first");
+    await box(page).press("Enter");
+    await expect(refused(page)).toBeVisible();
+    await expect(box(page)).toHaveValue("Check in first");
+    await expect(page.locator(".thread .bubble--user")).toHaveCount(1);
+    await box(page).press("s");
+    await expect(refused(page)).toHaveCount(0);
+    await button(page, "Send").click();
+    await expect(refused(page)).toBeVisible();
+    await box(page).press("Shift+Enter");
+    await expect(box(page)).toHaveValue("Check in firsts\n");
+  });
+
+  test("with text in the box, or once a limit is set, Tab moves on", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await box(page).fill("x");
+    await box(page).press("Tab");
+    await expect(button(page, "Send")).toBeFocused();
+    await expect(box(page)).toHaveValue("x");
+
+    await box(page).fill(SENTENCE);
+    await box(page).press("Enter");
+    await box(page).press("Tab");
+    await expect(button(page, "Send")).toBeFocused();
+    await expect(box(page)).toHaveValue("");
+  });
+
+  test("Shift+Tab always moves focus", async ({ page }) => {
+    await openTerms(page);
+    await box(page).focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(suggestion(page)).toBeFocused();
+    await expect(box(page)).toHaveValue("");
+  });
+
+  test("after the limit, the thread keeps the order things were said", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await button(page, "Keep them out").click();
+    await box(page).fill(SENTENCE);
+    await box(page).press("Enter");
+    await button(page, "Keep here, 11:00 your time").click();
+    const today = page.locator(".thread > :nth-child(n+4)");
+    await expect(today).toHaveText([
+      "Today",
+      "VViktorDone. Docs-only PRs stay out of the notes.Terms updated.",
+      SENTENCE,
+      "VViktorDone. If a run is about to pass 300 credits, I'll pause and ask first.Terms updated.Done. Drafts land here Fridays at 11:00 your time. The routine is paused.Terms updated.",
+    ]);
+  });
+});
+
+test("at 1280×800 a sent limit and Viktor's reply come into view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openTerms(page);
+  await box(page).fill(SENTENCE);
+  await box(page).press("Enter");
+  await expect
+    .poll(() => between(page, page.locator(".thread .bubble--user").last()))
+    .toBe(true);
+  await expect
+    .poll(() => between(page, page.locator(".reply-footer").last()))
+    .toBe(true);
+});
+
+test.describe("the line's change highlight", () => {
+  const LAVENDER = "rgb(228, 224, 242)";
+  const NONE = "rgba(0, 0, 0, 0)";
+
+  test("the changed part is ink on lavender, then fades back", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await button(page, "Keep here, 15:00 your time").click();
+    const part = line(page).locator(".terms-part").first();
+    await expect(part).toHaveCSS("background-color", LAVENDER);
+    await expect(part).toHaveCSS("color", "rgb(39, 39, 42)");
+    await expect(part).toHaveCSS("background-color", NONE, { timeout: 3_000 });
+    await expect(part).toHaveCSS("color", QUIET);
+  });
+
+  test("the limit highlights only its own words", async ({ page }) => {
+    await openTerms(page);
+    await box(page).fill(SENTENCE);
+    await box(page).press("Enter");
+    await expect(line(page).locator(".terms-part--changed")).toHaveText(
+      "Asks at 300 credits a run",
+    );
+  });
+
+  test("with reduced motion the part changes with no highlight", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    await button(page, "Keep here, 15:00 your time").click();
+    const part = line(page).locator(".terms-part").first();
+    await expect(part).toHaveText("Fridays 15:00");
+    await expect(part).toHaveCSS("background-color", NONE);
+  });
+});
+
+test.describe("the demo controls", () => {
+  test("say what they are, and Start again resets everything", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    const bar = page.getByRole("region", { name: "Demo controls" });
+    await expect(bar).toContainText(
+      "Not part of the proposal. Viktor's replies to your answers are scripted.",
+    );
+    await button(page, "Put them back").click();
+    await button(page, "Keep the routine instead").click();
+    await box(page).fill(SENTENCE);
+    await box(page).press("Enter");
+    await box(page).fill("half a thought");
+
+    await button(bar, "Start again").click();
+    await expect(
+      page.getByRole("heading", { name: "Planning poker release notes" }),
+    ).toBeFocused();
+    await expect(status(page)).toHaveText("Started again.");
+    await expect(page.locator(".thread .thread-button")).toHaveCount(5);
+    await expect(page.locator(".thread-date")).toHaveText(["Tue 8 Dec"]);
+    expect(await lineName(page)).toBe(
+      "Terms: Fridays, 2 runs set · Asks before posting · About 150 – 300 credits a run",
+    );
+    await expect(box(page)).toHaveValue("");
+    await expect(suggestion(page)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Catch up: 2 open questions" }),
+    ).toBeVisible();
+  });
+
+  test("at 1280×800 the bar is in view with the message box", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openTerms(page);
+    await expect(
+      page.getByRole("region", { name: "Demo controls" }),
+    ).toBeInViewport({ ratio: 1 });
   });
 });
 
 test.describe("from the keyboard alone", () => {
-  test("open and close Job details, then answer both questions", async ({
+  /** Presses `key` until `target` has focus. */
+  async function pressTo(page: Page, target: Locator, key = "Tab") {
+    for (let presses = 0; presses < 40; presses++) {
+      await page.keyboard.press(key);
+      if (
+        await target.evaluate((element) => element === document.activeElement)
+      )
+        return;
+    }
+    throw new Error(`${key} never reached ${target.toString()}`);
+  }
+
+  test("the whole concept: Job details, both answers, the limit, Start again", async ({
     page,
   }) => {
     await openTerms(page);
-    const tabTo = async (name: string) => {
-      const target = button(page, name);
-      for (let presses = 0; presses < 30; presses++) {
-        await page.keyboard.press("Tab");
-        if (
-          await target.evaluate((element) => element === document.activeElement)
-        )
-          return;
-      }
-      throw new Error(`Tab never reached ${name}`);
-    };
-    for (let presses = 0; presses < 30; presses++) {
-      await page.keyboard.press("Tab");
-      if (
-        await line(page).evaluate(
-          (element) => element === document.activeElement,
-        )
-      )
-        break;
-    }
-    await expect(line(page)).toBeFocused();
+    await pressTo(page, line(page));
     await page.keyboard.press("Enter");
     await expect(details(page)).toBeVisible();
+    await expect(button(details(page), "Close")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(line(page)).toBeFocused();
 
-    await tabTo("Put them back");
+    await pressTo(page, button(page, "Put them back"));
     await page.keyboard.press("Enter");
     await expect(line(page)).toBeFocused();
-    await tabTo("Keep here, 15:00 your time");
+    await pressTo(page, button(page, "Keep here, 15:00 your time"));
     await page.keyboard.press("Enter");
     await expect(line(page)).toBeFocused();
     await expect(status(page)).toHaveText("Terms updated: Fridays 15:00.");
 
+    await pressTo(page, box(page));
+    await page.keyboard.press("Tab");
+    await expect(box(page)).toHaveValue(SENTENCE);
     await page.keyboard.press("Enter");
-    await expect(details(page)).toBeVisible();
+    await expect(box(page)).toBeFocused();
+    await expect(status(page)).toHaveText(
+      "Terms updated: asks before a run passes 300 credits.",
+    );
+
+    await pressTo(page, line(page), "Shift+Tab");
+    await page.keyboard.press("Enter");
     await expect(details(page).locator(".unsettled")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    await pressTo(page, button(page, "Start again"));
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: "Planning poker release notes" }),
+    ).toBeFocused();
+    await expect(status(page)).toHaveText("Started again.");
   });
 });

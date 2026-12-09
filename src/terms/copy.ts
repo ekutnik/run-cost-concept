@@ -13,6 +13,7 @@ const strong = (text: string) => ({ strong: text });
 /** An hour of the day as a clock: 11 → "11:00". */
 const hour = (value: number) => `${String(value)}:00`;
 
+const limit = credits(FACTS.limit.value);
 const range = formatRange(FACTS.estimate.low.value, FACTS.estimate.high.value);
 const routineAt = hour(FACTS.routineHour.value);
 const checkInAt = hour(FACTS.checkInHour.value);
@@ -78,6 +79,7 @@ export const LINE = {
   } satisfies Record<FridayAnswer | "open", string>,
   asking: "Asks before posting",
   credits: `About ${range} credits a run`,
+  limit: `Asks at ${limit} credits a run`,
   separator: " · ",
 };
 
@@ -120,6 +122,7 @@ export const REPLY = {
     here15: `Done. Drafts land here Fridays at ${checkInAt} your time. The routine is paused.`,
     routine: `Done. The routine keeps Fridays at ${routineAt} your time, and its drafts land in the Viktor chat. This job's check-in is off.`,
   } satisfies Record<FridayAnswer, string>,
+  limit: `Done. If a run is about to pass ${limit} credits, I'll pause and ask first.`,
   footer: "Terms updated.",
 };
 
@@ -152,6 +155,7 @@ export const DETAILS = {
   withoutAsking: FACTS.withoutAsking.value,
   estimate: `About ${range} a run`,
   used: `${credits(FACTS.usedSoFar.value)} used so far. No limit set.`,
+  usedWithLimit: `${credits(FACTS.usedSoFar.value)} used so far. Asks before a run passes ${limit}.`,
   nothingSpent: "Nothing is spent while Viktor waits on you.",
   notSettled: "Not settled.",
   seeQuestion: "See the question",
@@ -160,6 +164,7 @@ export const DETAILS = {
     viktor: "Added by Viktor",
     estimate: "Viktor's estimate",
     agreed: (at: number) => `Agreed today, ${formatClock(at)}`,
+    set: (at: number) => `Set today, ${formatClock(at)}`,
   },
   footer: [
     "To change a term, tell Viktor in the job. The terms update when Viktor confirms.",
@@ -174,8 +179,31 @@ export const CATCH_UP = {
     `Catch up: ${String(open)} open question${open === 1 ? "" : "s"}`,
 };
 
-/** Spec v2 5.6: the message box has no placeholder in this concept. */
-export const TERMS_COMPOSER = { label: "Message Viktor" } as const;
+/** Spec v2 5.6: the message box, its suggestion and the limit sentence. */
+export const TERMS_COMPOSER = {
+  /** No placeholder in this concept: the box's name. */
+  label: "Message Viktor",
+  suggestion: `Check in with me before a run spends more than ${limit} credits.`,
+  /** The small chip after the suggestion. */
+  key: "Tab",
+  /** Starts the suggestion button's accessible name. */
+  use: "Use the suggestion: ",
+  /** Visually hidden; the box points at it with aria-describedby. */
+  hint: "Press Tab to use the suggestion.",
+  onlySuggested: "Only the suggested message can be sent in this concept.",
+} as const;
+
+/** Spec v2 5.8: the demo controls. */
+export const TERMS_DEMO = {
+  note: "Not part of the proposal. Viktor's replies to your answers are scripted.",
+  startAgain: "Start again",
+} as const;
+
+/** Spec v2 5.1: the page's title, by concept. index.html carries the terms one. */
+export const TITLE = {
+  terms: "The terms of the job, on screen: concept prototype by Eva Kutnik",
+  cost: "Run cost in the job: concept prototype by Eva Kutnik",
+} as const;
 
 /** Spec v2 5.9: what the live region says when a term changes. */
 export const UPDATED = {
@@ -184,4 +212,6 @@ export const UPDATED = {
     back: "Terms updated: docs-only PRs are included.",
   } satisfies Record<DocsAnswer, string>,
   friday: (answer: FridayAnswer) => `Terms updated: ${LINE.schedule[answer]}.`,
+  limit: `Terms updated: asks before a run passes ${limit} credits.`,
+  startedAgain: "Started again.",
 };

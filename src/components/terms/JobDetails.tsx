@@ -22,6 +22,7 @@ export function JobDetails({
 }) {
   const docs = answerTo(state, "docs");
   const friday = answerTo(state, "friday");
+  const limit = answerTo(state, "limit");
   const close = () => {
     ref.current?.close();
   };
@@ -47,64 +48,79 @@ export function JobDetails({
           <CloseIcon />
         </button>
       </div>
-      <h3 className="details-heading">
-        {DETAILS.heading} <span className="quiet">· {DETAILS.subheading}</span>
-      </h3>
-      <dl className="terms">
-        <Term label={DETAILS.labels.outcome}>
-          <Item source={DETAILS.source.request}>{DETAILS.outcome}</Item>
-          {docs === undefined ? (
-            <Unsettled
-              onSee={() => {
-                see("docs");
-              }}
-            >
-              {DETAILS.docs.open}
-            </Unsettled>
-          ) : (
-            <Item source={DETAILS.source.agreed(docs.at)}>
-              {DETAILS.docs[docs.answer]}
-            </Item>
-          )}
-          <Item>{DETAILS.slack}</Item>
-        </Term>
-        <Term label={DETAILS.labels.runs}>
-          {friday === undefined ? (
-            <Unsettled
-              onSee={() => {
-                see("friday");
-              }}
-            >
-              {DETAILS.runs.open}
-            </Unsettled>
-          ) : (
-            <Item source={DETAILS.source.agreed(friday.at)}>
-              {DETAILS.runs[friday.answer]}
-            </Item>
-          )}
-        </Term>
-        <Term label={DETAILS.labels.asksFirst}>
-          {DETAILS.asksFirst.map((rule) => (
-            <Item key={rule.text} source={DETAILS.source[rule.from]}>
-              {rule.text}
-            </Item>
-          ))}
-        </Term>
-        <Term label={DETAILS.labels.withoutAsking}>
-          <Item source={DETAILS.source.viktor}>
-            {DETAILS.withoutAsking.map((line) => (
-              <span key={line} className="term-row">
-                {line}
-              </span>
+      {/* Only the terms scroll: the title row and the footer stay in view. */}
+      <div
+        className="details-body"
+        role="region"
+        aria-labelledby="details-terms"
+        tabIndex={0}
+      >
+        <h3 id="details-terms" className="details-heading">
+          {DETAILS.heading}{" "}
+          <span className="quiet">· {DETAILS.subheading}</span>
+        </h3>
+        <dl className="terms">
+          <Term label={DETAILS.labels.outcome}>
+            <Item source={DETAILS.source.request}>{DETAILS.outcome}</Item>
+            {docs === undefined ? (
+              <Unsettled
+                onSee={() => {
+                  see("docs");
+                }}
+              >
+                {DETAILS.docs.open}
+              </Unsettled>
+            ) : (
+              <Item source={DETAILS.source.agreed(docs.at)}>
+                {DETAILS.docs[docs.answer]}
+              </Item>
+            )}
+            <Item>{DETAILS.slack}</Item>
+          </Term>
+          <Term label={DETAILS.labels.runs}>
+            {friday === undefined ? (
+              <Unsettled
+                onSee={() => {
+                  see("friday");
+                }}
+              >
+                {DETAILS.runs.open}
+              </Unsettled>
+            ) : (
+              <Item source={DETAILS.source.agreed(friday.at)}>
+                {DETAILS.runs[friday.answer]}
+              </Item>
+            )}
+          </Term>
+          <Term label={DETAILS.labels.asksFirst}>
+            {DETAILS.asksFirst.map((rule) => (
+              <Item key={rule.text} source={DETAILS.source[rule.from]}>
+                {rule.text}
+              </Item>
             ))}
-          </Item>
-        </Term>
-        <Term label={DETAILS.labels.credits}>
-          <Item source={DETAILS.source.estimate}>{DETAILS.estimate}</Item>
-          <Item>{DETAILS.used}</Item>
-          <Item>{DETAILS.nothingSpent}</Item>
-        </Term>
-      </dl>
+          </Term>
+          <Term label={DETAILS.labels.withoutAsking}>
+            <Item source={DETAILS.source.viktor}>
+              {DETAILS.withoutAsking.map((line) => (
+                <span key={line} className="term-row">
+                  {line}
+                </span>
+              ))}
+            </Item>
+          </Term>
+          <Term label={DETAILS.labels.credits}>
+            <Item source={DETAILS.source.estimate}>{DETAILS.estimate}</Item>
+            {limit === undefined ? (
+              <Item>{DETAILS.used}</Item>
+            ) : (
+              <Item source={DETAILS.source.set(limit.at)}>
+                {DETAILS.usedWithLimit}
+              </Item>
+            )}
+            <Item>{DETAILS.nothingSpent}</Item>
+          </Term>
+        </dl>
+      </div>
       <div className="details-foot quiet small">
         {DETAILS.footer.map((line) => (
           <p key={line}>{line}</p>

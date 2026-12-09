@@ -115,9 +115,25 @@ const TERMS_STATES: Record<string, (page: Page) => Promise<void>> = {
       .click();
     await line(page).click();
   },
-  "terms: the send note shown": async (page) => {
+  "terms: other text refused": async (page) => {
     await openTerms(page);
-    await page.getByRole("button", { name: "Send" }).click({ force: true });
+    await page.getByRole("textbox", { name: "Message Viktor" }).fill("Hello");
+    await page.getByRole("button", { name: "Send" }).click();
+  },
+  "terms: the suggestion taken": async (page) => {
+    await openTerms(page);
+    await page.getByRole("button", { name: /^Use the suggestion/ }).click();
+  },
+  "terms: limit set, Job details open": async (page) => {
+    await openTerms(page);
+    await page.getByRole("button", { name: /^Use the suggestion/ }).click();
+    await page.getByRole("button", { name: "Send" }).click();
+    await line(page).click();
+  },
+  "terms: after Start again": async (page) => {
+    await openTerms(page);
+    await page.getByRole("button", { name: "Keep them out" }).click();
+    await page.getByRole("button", { name: "Start again" }).click();
   },
 };
 

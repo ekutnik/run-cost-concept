@@ -3,9 +3,13 @@ import { LINE } from "../../terms/copy";
 import { answerTo, type TermsState } from "../../terms/state";
 import { ChevronRightIcon } from "../icons";
 
+/** A part of the line that changed: ink on lavender for a moment. */
+const CHANGED = "terms-part terms-part--changed";
+
 /**
  * Spec v2 5.3: the terms on one line under the job's title. It opens Job
- * details. The unsettled part is the only part in colour.
+ * details. The unsettled part is the only part in colour. A part Eva just
+ * changed is highlighted once: it mounts anew, so its animation runs.
  */
 export function TermsLine({
   state,
@@ -17,6 +21,7 @@ export function TermsLine({
   readonly onOpen: () => void;
 }) {
   const friday = answerTo(state, "friday");
+  const limit = answerTo(state, "limit");
   return (
     <button
       type="button"
@@ -30,17 +35,26 @@ export function TermsLine({
         {friday === undefined ? (
           <span className="terms-part unsettled">{LINE.schedule.open}</span>
         ) : (
-          <span className="terms-part">{LINE.schedule[friday.answer]}</span>
+          <span key={friday.answer} className={CHANGED}>
+            {LINE.schedule[friday.answer]}
+          </span>
         )}
         {/* Each separator travels with the part after it. */}
         <span className="terms-part">
           {LINE.separator}
           {LINE.asking}
         </span>
-        <span className="terms-part">
-          {LINE.separator}
-          {LINE.credits}
-        </span>
+        {limit === undefined ? (
+          <span className="terms-part">
+            {LINE.separator}
+            {LINE.credits}
+          </span>
+        ) : (
+          <span className="terms-part">
+            {LINE.separator}
+            <span className={CHANGED}>{LINE.limit}</span>
+          </span>
+        )}
       </span>
       <ChevronRightIcon />
     </button>

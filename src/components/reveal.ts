@@ -19,7 +19,8 @@ export interface Bounds {
 
 /**
  * Spec section 7: new messages are never hidden. After each render, finds
- * Viktor's messages and receipt lines (marked `data-reveal`) that weren't
+ * Viktor's messages and receipt lines (marked `data-reveal`; a message the
+ * person sent, `data-reveal="sent"`) that weren't
  * there before. If they aren't fully visible above the composer, scrolls
  * just enough to show them, as chat apps do. Never scrolls for anything
  * else: not for what is there when the page opens, not when the composer is
@@ -63,8 +64,12 @@ function reveal(added: readonly Element[], bounds: Bounds) {
   const top = Math.min(...boxes.map((box) => box.top));
   const bottom = Math.max(...boxes.map((box) => box.bottom));
   // The new message doesn't follow on from what's in view: the person has
-  // scrolled up, and the page stays where they put it.
-  if (top > floor + FOLLOWS_ON) return;
+  // scrolled up, and the page stays where they put it. Unless they just
+  // sent it from the message box: then the end of the thread is theirs.
+  const sent = added.some(
+    (element) => element.getAttribute("data-reveal") === "sent",
+  );
+  if (!sent && top > floor + FOLLOWS_ON) return;
 
   // Just enough to show the bottom, but never past the new message's top.
   const by = Math.min(bottom + MARGIN - floor, top - ceilingOf(bounds));

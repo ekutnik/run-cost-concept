@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Banner } from "./components/Banner";
 import { ConceptNav } from "./components/ConceptNav";
 import { JobThread } from "./components/JobThread";
@@ -5,12 +6,19 @@ import { ProblemPanel } from "./components/ProblemPanel";
 import { TermsJob } from "./components/terms/TermsJob";
 import { PROBLEM } from "./copy";
 import { useRun } from "./run/useRun";
-import { TERMS_PROBLEM } from "./terms/copy";
+import { TERMS_PROBLEM, TITLE } from "./terms/copy";
 import { useView, type View } from "./view";
 
-/** The page, showing the concept the address bar's hash names. */
+/**
+ * The page, showing the concept the address bar's hash names. The tab's
+ * title follows it; index.html carries the terms one (spec v2 5.1).
+ */
 export function App() {
-  return <Prototype view={useView()} />;
+  const view = useView();
+  useEffect(() => {
+    document.title = TITLE[view];
+  }, [view]);
+  return <Prototype view={view} />;
 }
 
 /**
