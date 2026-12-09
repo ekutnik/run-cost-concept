@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   answerTo,
   initialTerms,
+  nextToLook,
   openQuestions,
   reduce,
   type TermsEvent,
@@ -17,6 +18,7 @@ describe("the opening state", () => {
     expect(initialTerms.said).toEqual([]);
     expect(initialTerms.sendNote).toBe(false);
     expect(initialTerms.restarts).toBe(0);
+    expect(initialTerms.lookingAt).toBeUndefined();
   });
 });
 
@@ -133,11 +135,99 @@ describe("reset", () => {
       { type: "refuseSend" },
       { type: "reset" },
     );
-    expect(state).toEqual({ said: [], sendNote: false, restarts: 1 });
+    expect(state).toEqual({
+      said: [],
+      sendNote: false,
+      restarts: 1,
+      lookingAt: undefined,
+    });
     expect(openQuestions(state)).toEqual(["docs", "friday"]);
   });
 
   it("counts every restart", () => {
     expect(play({ type: "reset" }, { type: "reset" }).restarts).toBe(2);
+  });
+});
+
+describe("lookAt and nextToLook (Catch up)", () => {
+  it("first goes to the first open question", () => {
+    expect(nextToLook(initialTerms)).toBe("docs");
+  });
+
+  it("marks the question it goes to", () => {
+    expect(play({ type: "lookAt", question: "docs" }).lookingAt).toBe("docs");
+  });
+
+  it("each next goes to the open question after the marked one, round again", () => {
+    const atDocs = play({ type: "lookAt", question: "docs" });
+    expect(nextToLook(atDocs)).toBe("friday");
+    const atFriday = reduce(atDocs, { type: "lookAt", question: "friday" });
+    expect(nextToLook(atFriday)).toBe("docs");
+  });
+
+  it("with one question open, always goes to it", () => {
+    const state = play(
+      { type: "answerDocs", answer: "out", at: 1 },
+      { type: "lookAt", question: "friday" },
+    );
+    expect(nextToLook(state)).toBe("friday");
+  });
+
+  it("with nothing open, goes nowhere", () => {
+    expect(
+      nextToLook(
+        play(
+          { type: "answerDocs", answer: "out", at: 1 },
+          { type: "answerFriday", answer: "here15", at: 2 },
+        ),
+      ),
+    ).toBeUndefined();
+  });
+
+  it("the same question again changes nothing", () => {
+    const once = play({ type: "lookAt", question: "friday" });
+    expect(reduce(once, { type: "lookAt", question: "friday" })).toBe(once);
+  });
+
+  it("an answered question can't be marked", () => {
+    const answered = play({ type: "answerDocs", answer: "back", at: 1 });
+    expect(reduce(answered, { type: "lookAt", question: "docs" })).toBe(
+      answered,
+    );
+  });
+
+  it("answering the marked question takes the mark away", () => {
+    const state = play(
+      { type: "lookAt", question: "docs" },
+      { type: "answerDocs", answer: "out", at: 1 },
+    );
+    expect(state.lookingAt).toBeUndefined();
+    expect(nextToLook(state)).toBe("friday");
+  });
+
+  it("answering the other question keeps the mark", () => {
+    expect(
+      play(
+        { type: "lookAt", question: "friday" },
+        { type: "answerDocs", answer: "out", at: 1 },
+      ).lookingAt,
+    ).toBe("friday");
+  });
+
+  it("the limit, typing and a refused send keep the mark", () => {
+    expect(
+      play(
+        { type: "lookAt", question: "docs" },
+        { type: "setLimit", at: 1 },
+        { type: "typed" },
+        { type: "refuseSend" },
+      ).lookingAt,
+    ).toBe("docs");
+  });
+
+  it("Start again takes the mark away", () => {
+    expect(
+      play({ type: "lookAt", question: "docs" }, { type: "reset" }).lookingAt,
+    ).toBeUndefined();
   });
 });

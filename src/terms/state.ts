@@ -34,6 +34,11 @@ export interface TermsState {
   readonly sendNote: boolean;
   /** How many times Start again was pressed: the message box starts empty. */
   readonly restarts: number;
+  /**
+   * The question Catch up or "See the question" last went to, marked until
+   * it is answered (spec v2 5.7).
+   */
+  readonly lookingAt: Question | undefined;
 }
 
 export type TermsEvent =
@@ -49,6 +54,8 @@ export type TermsEvent =
     }
   /** The suggested sentence is sent: Viktor will ask at the limit. */
   | { readonly type: "setLimit"; readonly at: number }
+  /** Catch up or "See the question" goes to a question and marks it. */
+  | { readonly type: "lookAt"; readonly question: Question }
   /** Send or Enter with any other text: nothing is sent. */
   | { readonly type: "refuseSend" }
   /** Anything typed in the message box. */
@@ -60,6 +67,7 @@ export const initialTerms: TermsState = {
   said: [],
   sendNote: false,
   restarts: 0,
+  lookingAt: undefined,
 };
 
 /** What Eva said about `question`, or undefined if nothing yet. */
@@ -80,11 +88,28 @@ export function openQuestions(state: TermsState): readonly Question[] {
   );
 }
 
-/** Adds what Eva said; an answer, or a limit, is given once. */
+/**
+ * Where Catch up goes next: the open question after the one it last went
+ * to, round again; the first open one if none is marked.
+ */
+export function nextToLook(state: TermsState): Question | undefined {
+  const open = openQuestions(state);
+  const marked =
+    state.lookingAt === undefined ? -1 : open.indexOf(state.lookingAt);
+  return open[(marked + 1) % open.length];
+}
+
+/**
+ * Adds what Eva said; an answer, or a limit, is given once. Answering the
+ * marked question takes its mark away.
+ */
 function answer(state: TermsState, said: Said): TermsState {
-  return answerTo(state, said.question) === undefined
-    ? { ...state, said: [...state.said, said] }
-    : state;
+  if (answerTo(state, said.question) !== undefined) return state;
+  return {
+    ...state,
+    said: [...state.said, said],
+    lookingAt: state.lookingAt === said.question ? undefined : state.lookingAt,
+  };
 }
 
 export function reduce(state: TermsState, event: TermsEvent): TermsState {
@@ -105,6 +130,12 @@ export function reduce(state: TermsState, event: TermsEvent): TermsState {
       const next = answer(state, { question: "limit", at: event.at });
       return next.sendNote ? { ...next, sendNote: false } : next;
     }
+    case "lookAt":
+      // Only an open question can be gone to, and marked.
+      return state.lookingAt === event.question ||
+        answerTo(state, event.question) !== undefined
+        ? state
+        : { ...state, lookingAt: event.question };
     case "refuseSend":
       return state.sendNote ? state : { ...state, sendNote: true };
     case "typed":
