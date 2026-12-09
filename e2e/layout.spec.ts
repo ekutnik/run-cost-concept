@@ -19,6 +19,28 @@ for (const width of [360, 768, 1280, 1440]) {
     expect(overflow).toBe(0);
   });
 
+  test(`at ${String(width)}px the terms concept doesn't scroll sideways, Job details open or not`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await page.goto("./");
+    const overflow = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+    expect(await overflow()).toBe(0);
+    await page.getByRole("button", { name: /^Terms: / }).click();
+    const dialog = page.getByRole("dialog");
+    expect(await overflow()).toBe(0);
+    const box = await dialog.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(16);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width - 16);
+    // It scrolls inside when it is taller than the screen.
+    expect(
+      await dialog.evaluate((element) => getComputedStyle(element).overflowY),
+    ).not.toBe("visible");
+  });
+
   test(`at ${String(width)}px the estimate range stays on one line`, async ({
     page,
   }) => {

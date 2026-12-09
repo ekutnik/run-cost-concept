@@ -8,6 +8,7 @@ import {
   running,
   withRealTimers,
 } from "./run";
+import { line, openTerms } from "./terms";
 
 async function expectNoViolations(page: Page) {
   const { violations } = await withRealTimers(page, () =>
@@ -85,6 +86,50 @@ for (const width of [360, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await reach(page);
       await expectNoViolations(page);
+    });
+  }
+}
+
+/** The terms concept's states (spec v2), and how to get there. */
+const TERMS_STATES: Record<string, (page: Page) => Promise<void>> = {
+  "terms: opening": (page) => openTerms(page),
+  "terms: Job details open": async (page) => {
+    await openTerms(page);
+    await line(page).click();
+  },
+  "terms: docs answered": async (page) => {
+    await openTerms(page);
+    await page.getByRole("button", { name: "Put them back" }).click();
+  },
+  "terms: Friday answered": async (page) => {
+    await openTerms(page);
+    await page
+      .getByRole("button", { name: "Keep the routine instead" })
+      .click();
+  },
+  "terms: both answered, Job details open": async (page) => {
+    await openTerms(page);
+    await page.getByRole("button", { name: "Keep them out" }).click();
+    await page
+      .getByRole("button", { name: "Keep here, 15:00 your time" })
+      .click();
+    await line(page).click();
+  },
+  "terms: the send note shown": async (page) => {
+    await openTerms(page);
+    await page.getByRole("button", { name: "Send" }).click({ force: true });
+  },
+};
+
+for (const width of [360, 1280]) {
+  for (const [name, reach] of Object.entries(TERMS_STATES)) {
+    test(`axe finds nothing at ${String(width)}px: ${name}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await reach(page);
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations).toEqual([]);
     });
   }
 }
