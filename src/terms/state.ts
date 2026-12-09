@@ -11,7 +11,10 @@ export const QUESTIONS: readonly Question[] = ["docs", "friday"];
 export type DocsAnswer = "out" | "back";
 export type FridayAnswer = "here11" | "here15" | "routine";
 
-/** One of Eva's answers, and when she gave it (a clock reading in ms). */
+/**
+ * What Eva said, and when (a clock reading in ms): an answer to one of
+ * Viktor's questions, or the suggested limit sentence.
+ */
 export type Said =
   | {
       readonly question: "docs";
@@ -22,12 +25,15 @@ export type Said =
       readonly question: "friday";
       readonly answer: FridayAnswer;
       readonly at: number;
-    };
+    }
+  | { readonly question: "limit"; readonly at: number };
 
 export interface TermsState {
   readonly said: readonly Said[];
   /** Send was pressed: the line under the message box says why not. */
   readonly sendNote: boolean;
+  /** How many times Start again was pressed: the message box starts empty. */
+  readonly restarts: number;
 }
 
 export type TermsEvent =
@@ -41,15 +47,23 @@ export type TermsEvent =
       readonly answer: FridayAnswer;
       readonly at: number;
     }
-  /** Send or Enter in the message box: nothing is sent. */
+  /** The suggested sentence is sent: Viktor will ask at the limit. */
+  | { readonly type: "setLimit"; readonly at: number }
+  /** Send or Enter with any other text: nothing is sent. */
   | { readonly type: "refuseSend" }
   /** Anything typed in the message box. */
-  | { readonly type: "typed" };
+  | { readonly type: "typed" }
+  /** Start again: back to the opening state. */
+  | { readonly type: "reset" };
 
-export const initialTerms: TermsState = { said: [], sendNote: false };
+export const initialTerms: TermsState = {
+  said: [],
+  sendNote: false,
+  restarts: 0,
+};
 
-/** Eva's answer to `question`, or undefined while it is open. */
-export function answerTo<Q extends Question>(
+/** What Eva said about `question`, or undefined if nothing yet. */
+export function answerTo<Q extends Said["question"]>(
   state: TermsState,
   question: Q,
 ): Extract<Said, { question: Q }> | undefined {
@@ -66,7 +80,7 @@ export function openQuestions(state: TermsState): readonly Question[] {
   );
 }
 
-/** Adds an answer; a question already answered keeps its first answer. */
+/** Adds what Eva said; an answer, or a limit, is given once. */
 function answer(state: TermsState, said: Said): TermsState {
   return answerTo(state, said.question) === undefined
     ? { ...state, said: [...state.said, said] }
@@ -87,9 +101,15 @@ export function reduce(state: TermsState, event: TermsEvent): TermsState {
         answer: event.answer,
         at: event.at,
       });
+    case "setLimit": {
+      const next = answer(state, { question: "limit", at: event.at });
+      return next.sendNote ? { ...next, sendNote: false } : next;
+    }
     case "refuseSend":
       return state.sendNote ? state : { ...state, sendNote: true };
     case "typed":
       return state.sendNote ? { ...state, sendNote: false } : state;
+    case "reset":
+      return { ...initialTerms, restarts: state.restarts + 1 };
   }
 }

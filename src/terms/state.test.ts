@@ -12,10 +12,11 @@ const play = (...events: TermsEvent[]): TermsState =>
   events.reduce(reduce, initialTerms);
 
 describe("the opening state", () => {
-  it("has both questions open, nothing said and no send note", () => {
+  it("has both questions open, nothing said, no send note, no restarts", () => {
     expect(openQuestions(initialTerms)).toEqual(["docs", "friday"]);
     expect(initialTerms.said).toEqual([]);
     expect(initialTerms.sendNote).toBe(false);
+    expect(initialTerms.restarts).toBe(0);
   });
 });
 
@@ -91,5 +92,52 @@ describe("the send note", () => {
       { type: "answerDocs", answer: "out", at: 1 },
     );
     expect(state.sendNote).toBe(true);
+  });
+});
+
+describe("setLimit", () => {
+  it("records the limit, and when, after any answers", () => {
+    const state = play(
+      { type: "answerDocs", answer: "out", at: 1 },
+      { type: "setLimit", at: 4 },
+    );
+    expect(answerTo(state, "limit")).toEqual({ question: "limit", at: 4 });
+    expect(state.said.map((said) => said.question)).toEqual(["docs", "limit"]);
+  });
+
+  it("isn't a question: both questions stay open", () => {
+    expect(openQuestions(play({ type: "setLimit", at: 4 }))).toEqual([
+      "docs",
+      "friday",
+    ]);
+  });
+
+  it("clears the send note", () => {
+    expect(
+      play({ type: "refuseSend" }, { type: "setLimit", at: 4 }).sendNote,
+    ).toBe(false);
+  });
+
+  it("a second limit changes nothing", () => {
+    const once = play({ type: "setLimit", at: 4 });
+    expect(reduce(once, { type: "setLimit", at: 9 })).toBe(once);
+  });
+});
+
+describe("reset", () => {
+  it("goes back to the opening state and counts the restart", () => {
+    const state = play(
+      { type: "answerDocs", answer: "back", at: 1 },
+      { type: "answerFriday", answer: "routine", at: 2 },
+      { type: "setLimit", at: 3 },
+      { type: "refuseSend" },
+      { type: "reset" },
+    );
+    expect(state).toEqual({ said: [], sendNote: false, restarts: 1 });
+    expect(openQuestions(state)).toEqual(["docs", "friday"]);
+  });
+
+  it("counts every restart", () => {
+    expect(play({ type: "reset" }, { type: "reset" }).restarts).toBe(2);
   });
 });
