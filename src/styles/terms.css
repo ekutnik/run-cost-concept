@@ -283,15 +283,30 @@
   }
 }
 
-/* "See the question": a text button in the sentence, like Viktor's links. */
-.inline-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+/* An unsettled term: its sentence, then Viktor's buttons 8px under it. */
+.term-item--open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/*
+ * A term just answered in Job details: highlighted once, as the line
+ * highlights a change, then back to its own colour.
+ */
+.term-changed {
+  margin-inline: calc(-1 * var(--space-4) / 2);
+  padding-inline: calc(var(--space-4) / 2);
+  border-radius: calc(var(--space-4) / 2);
+  box-decoration-break: clone;
+  animation: highlight-once var(--ease-meter) ease-out var(--highlight-hold)
+    both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-changed {
+    animation: none;
+  }
 }
 
 .details-foot {
@@ -377,7 +392,8 @@
 .terms-line--opening .terms-part {
   margin-inline: calc(-1 * var(--space-6) / 2);
   padding-inline: calc(var(--space-6) / 2);
-  animation: terms-opening var(--ease-meter) ease-out var(--highlight-hold) both;
+  animation: highlight-once var(--ease-meter) ease-out var(--highlight-hold)
+    both;
 }
 
 /* One band: rounded at its two ends only. */
@@ -391,7 +407,7 @@
   border-end-end-radius: calc(var(--space-4) / 2);
 }
 
-@keyframes terms-opening {
+@keyframes highlight-once {
   from {
     background: var(--lavender);
     color: var(--ink);

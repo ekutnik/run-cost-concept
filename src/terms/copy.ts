@@ -158,7 +158,6 @@ export const DETAILS = {
   usedWithLimit: `${credits(FACTS.usedSoFar.value)} used so far. Asks before a run passes ${limit}.`,
   nothingSpent: "Nothing is spent while Viktor waits on you.",
   notSettled: "Not settled.",
-  seeQuestion: "See the question",
   source: {
     request: `From your request, ${FACTS.setUpOn.value}`,
     viktor: "Added by Viktor",

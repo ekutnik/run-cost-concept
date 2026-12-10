@@ -382,7 +382,7 @@ test.describe("the thread", () => {
     test(`friday: ${friday.answer}`, async ({ page }) => {
       await openTerms(page);
       await button(page, friday.answer).click();
-      await expect(page.locator(".actions")).toHaveCount(1);
+      await expect(page.locator(".thread .actions")).toHaveCount(1);
       await expect(page.getByText(`You · ${friday.answer}`)).toBeVisible();
       await expect(page.getByText(friday.reply)).toBeVisible();
       await expect(status(page)).toHaveText(
@@ -469,8 +469,8 @@ test.describe("Job details", () => {
       "Credits",
     ]);
     await expect(dialog.locator("dd")).toHaveText([
-      "Weekly release notes for ekutnik/planning-poker, from that week's merged PRs and commits.From your request, Tue 8 DecDocs-only PRs (#109, #116, #120) are left out for now. Not settled. See the questionCan't post yet: Slack isn't connected.",
-      "Two runs are set for Friday: 11:00 as a routine and 15:00 in this job. Both stay on until you choose. Not settled. See the question",
+      "Weekly release notes for ekutnik/planning-poker, from that week's merged PRs and commits.From your request, Tue 8 DecDocs-only PRs (#109, #116, #120) are left out for now. Not settled.Keep them outPut them backCan't post yet: Slack isn't connected.",
+      "Two runs are set for Friday: 11:00 as a routine and 15:00 in this job. Both stay on until you choose. Not settled.Keep here, 11:00 your timeKeep here, 15:00 your timeKeep the routine instead",
       "Posting to #releases or anywhere outside this jobFrom your request, Tue 8 DecChanging the schedule, or pausing or deleting the routineAdded by ViktorPushing anything to the repoAdded by Viktor",
       "Reading the repoDrafting and revising the notesChecking them against the PRsKeeping notes on this jobAdded by Viktor",
       "About 150 –⁠ 300 a runViktor's estimate1,291 used so far. No limit set.Nothing is spent while Viktor waits on you.",
@@ -489,18 +489,26 @@ test.describe("Job details", () => {
     ]);
   });
 
-  test("nothing in it can be edited", async ({ page }) => {
+  test("no settings: its only controls are Close and Viktor's buttons", async ({
+    page,
+  }) => {
     await openTerms(page);
     await line(page).click();
     const dialog = details(page);
     await expect(
       dialog.locator("input, select, textarea, [contenteditable]"),
     ).toHaveCount(0);
+    for (const role of ["checkbox", "switch", "combobox", "textbox"] as const)
+      await expect(dialog.getByRole(role)).toHaveCount(0);
     await expect(dialog.getByRole("button")).toHaveText([
       "",
-      "See the question",
-      "See the question",
+      "Keep them out",
+      "Put them back",
+      "Keep here, 11:00 your time",
+      "Keep here, 15:00 your time",
+      "Keep the routine instead",
     ]);
+    await expect(page.getByText("See the question")).toHaveCount(0);
     await expect(dialog.getByRole("button").first()).toHaveAccessibleName(
       "Close",
     );
@@ -522,33 +530,209 @@ test.describe("Job details", () => {
     await expect(details(page)).toBeHidden();
     await expect(line(page)).toBeFocused();
   });
+});
 
-  for (const [index, first] of [
-    "Keep them out",
-    "Keep here, 11:00 your time",
-  ].entries()) {
-    test(`See the question (${first}) closes it and goes to the question`, async ({
+/** Every answer, as given in Job details (spec v2 5.5). */
+const ANSWERS = [
+  {
+    label: "Keep them out",
+    term: 0,
+    settled: "Docs-only PRs are left out.",
+    reply: "Done. Docs-only PRs stay out of the notes.",
+    update: "Terms updated: docs-only PRs are left out.",
+    line: "Fridays, 2 runs set · Asks before posting · About 150 – 300 credits a run",
+  },
+  {
+    label: "Put them back",
+    term: 0,
+    settled: "Docs-only PRs are included.",
+    reply: "Done. #109, #116 and #120 are back in the draft.",
+    update: "Terms updated: docs-only PRs are included.",
+    line: "Fridays, 2 runs set · Asks before posting · About 150 – 300 credits a run",
+  },
+  {
+    label: "Keep here, 11:00 your time",
+    term: 1,
+    settled: "Fridays at 11:00, your time. The routine is paused.",
+    reply:
+      "Done. Drafts land here Fridays at 11:00 your time. The routine is paused.",
+    update: "Terms updated: Fridays 11:00.",
+    line: "Fridays 11:00 · Asks before posting · About 150 – 300 credits a run",
+  },
+  {
+    label: "Keep here, 15:00 your time",
+    term: 1,
+    settled: "Fridays at 15:00, your time. The routine is paused.",
+    reply:
+      "Done. Drafts land here Fridays at 15:00 your time. The routine is paused.",
+    update: "Terms updated: Fridays 15:00.",
+    line: "Fridays 15:00 · Asks before posting · About 150 – 300 credits a run",
+  },
+  {
+    label: "Keep the routine instead",
+    term: 1,
+    settled:
+      "Fridays at 11:00, your time, as a routine. Drafts land in the Viktor chat.",
+    reply:
+      "Done. The routine keeps Fridays at 11:00 your time, and its drafts land in the Viktor chat. This job's check-in is off.",
+    update: "Terms updated: Fridays 11:00, as a routine.",
+    line: "Fridays 11:00, as a routine · Asks before posting · About 150 – 300 credits a run",
+  },
+] as const;
+
+test.describe("answering in Job details", () => {
+  for (const answer of ANSWERS) {
+    test(`"${answer.label}": the dialog stays open, and everything updates`, async ({
       page,
     }) => {
-      await page.setViewportSize({ width: 1280, height: 600 });
-      await page.emulateMedia({ reducedMotion: "reduce" });
       await openTerms(page);
       await line(page).click();
-      await details(page)
-        .getByRole("button", { name: "See the question" })
-        .nth(index)
-        .click();
-      await expect(details(page)).toBeHidden();
-      await expect(button(page, first)).toBeFocused();
-      const question = page.locator(".bubble", { has: button(page, first) });
-      await expect.poll(() => between(page, question)).toBe(true);
+      const dialog = details(page);
+      await button(dialog, answer.label).click();
+
+      await expect(dialog).toBeVisible();
+      const term = dialog.locator(".term dd").nth(answer.term);
+      const settled = term.locator(".term-item", { hasText: answer.settled });
+      await expect(settled).toHaveText(`${answer.settled}Agreed today, 22:14`);
+      await expect(settled).toBeFocused();
+      await expect(term.locator(".unsettled")).toHaveCount(0);
+      await expect(term.getByRole("button")).toHaveCount(0);
+
+      // Behind the dialog: the thread, the line, Catch up, the live region.
+      await expect(page.getByText(`You · ${answer.label}`)).toHaveCount(1);
+      await expect(page.getByText(answer.reply)).toHaveCount(1);
+      expect(await lineName(page)).toBe(`Terms: ${answer.line}`);
+      await expect(page.locator(".catch-up")).toHaveAccessibleName(
+        "Catch up: 1 open question",
+      );
+      await expect(status(page)).toHaveText(answer.update);
     });
   }
+
+  test("both answered there: no buttons left, Catch up gone, then Esc to the line", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await line(page).click();
+    const dialog = details(page);
+    await button(dialog, "Put them back").click();
+    await button(dialog, "Keep here, 15:00 your time").click();
+    await expect(dialog.getByRole("button")).toHaveCount(1);
+    await expect(dialog.locator(".unsettled")).toHaveCount(0);
+    await expect(page.locator(".catch-up")).toHaveCount(0);
+    await expect(page.locator(".thread .reply-footer")).toHaveCount(2);
+    await page.keyboard.press("Escape");
+    await expect(line(page)).toBeFocused();
+  });
+
+  test("the settled text is ink on lavender once, then back", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await line(page).click();
+    await button(details(page), "Keep them out").click();
+    const text = details(page).locator(".term-changed");
+    await expect(text).toHaveText("Docs-only PRs are left out.");
+    await expect(text).toHaveCSS("background-color", LAVENDER);
+    await expect(text).toHaveCSS("color", "rgb(39, 39, 42)");
+    await expect(text).toHaveCSS("background-color", NONE, { timeout: 3_000 });
+    await expect(text).toHaveCSS("color", "rgb(39, 39, 42)");
+  });
+
+  test("with reduced motion, no highlight", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    await line(page).click();
+    await button(details(page), "Keep them out").click();
+    await expect(details(page).locator(".term-changed")).toHaveCSS(
+      "background-color",
+      NONE,
+    );
+  });
+
+  test("an answer in the thread updates it too, with no highlight", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await button(page, "Keep the routine instead").click();
+    await line(page).click();
+    await expect(details(page).locator(".term dd").nth(1)).toHaveText(
+      "Fridays at 11:00, your time, as a routine. Drafts land in the Viktor chat.Agreed today, 22:14",
+    );
+    await expect(details(page).locator(".term-changed")).toHaveCount(0);
+  });
+
+  test("the highlight doesn't play again when the dialog reopens", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await line(page).click();
+    await button(details(page), "Keep them out").click();
+    await page.keyboard.press("Escape");
+    await line(page).click();
+    await expect(details(page).locator(".term-changed")).toHaveCount(0);
+  });
+
+  test("from the keyboard: Tab to a button, Enter, focus on the new text", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await line(page).focus();
+    await page.keyboard.press("Enter");
+    const dialog = details(page);
+    await expect(button(dialog, "Close")).toBeFocused();
+    await page.keyboard.press("Tab"); // the terms, which scroll
+    await page.keyboard.press("Tab");
+    await expect(button(dialog, "Keep them out")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator("#term-docs")).toBeFocused();
+    await expect(dialog.locator("#term-docs")).toContainText(
+      "Docs-only PRs are included.",
+    );
+    // The next Tab goes on down the dialog.
+    await page.keyboard.press("Tab");
+    await expect(button(dialog, "Keep here, 11:00 your time")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(dialog.locator("#term-friday")).toBeFocused();
+    await expect(status(page)).toHaveText("Terms updated: Fridays 15:00.");
+    await page.keyboard.press("Escape");
+    await expect(line(page)).toBeFocused();
+  });
+
+  test("at 360px the buttons wrap and nothing scrolls sideways", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openTerms(page);
+    await line(page).click();
+    const actions = details(page).locator(".actions").nth(1);
+    const boxes = await Promise.all(
+      (await actions.getByRole("button").all()).map((item) =>
+        item.boundingBox(),
+      ),
+    );
+    const tops = new Set(boxes.map((box) => Math.round(box?.y ?? 0)));
+    expect(tops.size).toBeGreaterThan(1);
+    const body = details(page).locator(".details-body");
+    expect(
+      await body.evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+  });
 });
 
 test.describe("Job details keeps its title row and footer in view", () => {
   for (const [width, height] of [
     [1280, 800],
+    [1280, 650],
     [360, 740],
   ] as const) {
     test(`at ${String(width)}×${String(height)} only the terms scroll`, async ({
@@ -701,17 +885,14 @@ test.describe("Catch up", () => {
     await expect(docsBubble(page)).toHaveCSS("outline", OUTLINE);
   });
 
-  test('"See the question" marks its question too', async ({ page }) => {
+  test("an answer in Job details takes the mark away", async ({ page }) => {
     await openTerms(page);
     await page.locator(".catch-up").click();
+    await expect(docsBubble(page)).toHaveClass(/bubble--marked/);
     await line(page).click();
-    await details(page)
-      .getByRole("button", { name: "See the question" })
-      .nth(1)
-      .click();
-    await expect(fridayBubble(page)).toHaveCSS("outline", OUTLINE);
-    await expect(docsBubble(page)).toHaveCSS("outline-style", "none");
-    await expect(button(page, "Keep here, 11:00 your time")).toBeFocused();
+    await button(details(page), "Keep them out").click();
+    await page.keyboard.press("Escape");
+    await expect(docsBubble(page)).not.toHaveClass(/bubble--marked/);
   });
 });
 
