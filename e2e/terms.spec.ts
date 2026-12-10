@@ -91,7 +91,7 @@ test.describe("the problem panel", () => {
       HEADING,
       "I gave Viktor a job in plain words. Two days later I wanted to check what we had agreed, and I had to ask. The answer cost 225 credits, as much as Viktor expects a weekly run to cost.",
       "My proposal is the line under the job's title. It says when Viktor runs, what Viktor asks first and what a run costs. The part in colour isn't settled yet. Try it:",
-      "Click the line to see every term and where it came from.Answer one of Viktor's questions. The line changes.Press Tab in the message box, then Enter. A limit appears.",
+      "Click the line to see every term and where it came from.Answer one of Viktor's questions, there or in the chat. The line changes.Press Tab in the message box, then Enter. A limit appears.",
       "Start againViktor's replies to your answers are scripted.",
       "The job is my real one, from 8 and 9 December. Why this matters, with sources.",
     ]);
