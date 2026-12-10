@@ -46,7 +46,7 @@ export const TERMS_PROBLEM = {
   steps: [
     "Click the line to see every term and where it came from.",
     "Answer one of Viktor's questions, there or in the chat. The line changes.",
-    "Press Tab in the message box, then Enter. A limit appears.",
+    "Use the suggestion in the message box and send it. A limit appears.",
   ],
   note: [
     "The job is my real one, from 8 and 9 December. ",
