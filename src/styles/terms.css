@@ -421,6 +421,13 @@
   font-style: normal;
 }
 
+/* On a touch screen there is no Tab key: the suggestion is tapped. */
+@media (pointer: coarse) {
+  .key {
+    display: none;
+  }
+}
+
 /*
  * When the concept opens, the whole line is highlighted once: each part
  * reaches into the gap beside it, so the parts read as one band. The

@@ -1415,3 +1415,38 @@ test.describe("from the keyboard alone", () => {
     await expect(status(page)).toHaveText("Started again.");
   });
 });
+
+test.describe("on a touch screen", () => {
+  test.use({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 360, height: 740 },
+  });
+
+  test("the suggestion shows no Tab chip, and a tap uses it", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    expect(
+      await page.evaluate(() => matchMedia("(pointer: coarse)").matches),
+    ).toBe(true);
+    await expect(suggestion(page)).toBeVisible();
+    await expect(suggestion(page).locator(".key")).toBeHidden();
+    await suggestion(page).tap();
+    await expect(box(page)).toHaveValue(SENTENCE);
+    await expect(box(page)).toBeFocused();
+    await button(page, "Send").tap();
+    await expectLimitSet(page);
+  });
+});
+
+test.describe("with a mouse", () => {
+  test("the suggestion shows its Tab chip", async ({ page }) => {
+    await openTerms(page);
+    expect(
+      await page.evaluate(() => matchMedia("(pointer: fine)").matches),
+    ).toBe(true);
+    await expect(suggestion(page).locator(".key")).toHaveText("Tab");
+    await expect(suggestion(page).locator(".key")).toBeVisible();
+  });
+});
