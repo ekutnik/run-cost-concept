@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import {
   between,
   button,
+  detailsOpened,
   details,
   line,
   lineName,
@@ -609,6 +610,88 @@ const ANSWERS = [
     line: "Fridays 11:00, as a routine · Asks before posting · About 150 – 300 credits a run",
   },
 ] as const;
+
+/** The names of the animations running on Job details and its backdrop. */
+const openingAnimations = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation instanceof CSSAnimation &&
+          ["details-in", "fade-in"].includes(animation.animationName),
+      )
+      .map((animation) => (animation as CSSAnimation).animationName)
+      .sort(),
+  );
+
+test.describe("Job details eases in", () => {
+  test("the dialog fades in and rises 8px, the backdrop fades in", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await line(page).click();
+    const dialog = details(page);
+    const names = await openingAnimations(page);
+    expect(names).toEqual(["details-in", "fade-in"]);
+    expect(
+      await dialog.evaluate((element) =>
+        element
+          .getAnimations()
+          .map((animation) => animation.effect?.getComputedTiming().duration),
+      ),
+    ).toEqual([240]);
+    const from = await page.evaluate(() => {
+      const rule = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .find(
+          (item): item is CSSKeyframesRule =>
+            item instanceof CSSKeyframesRule && item.name === "details-in",
+        );
+      const first = rule?.cssRules[0];
+      return first instanceof CSSKeyframeRule
+        ? [first.style.opacity, first.style.transform]
+        : [];
+    });
+    expect(from).toEqual(["0", "translateY(var(--space-8))"]);
+    await detailsOpened(page);
+    await expect(dialog).toHaveCSS("opacity", "1");
+    await expect(dialog).toHaveCSS("transform", "none");
+  });
+
+  test("closing is instant", async ({ page }) => {
+    await openTerms(page);
+    await line(page).click();
+    await detailsOpened(page);
+    await page.keyboard.press("Escape");
+    expect(await details(page).isVisible()).toBe(false);
+  });
+
+  test("with reduced motion it opens with no animation", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    await line(page).click();
+    await expect(details(page)).toBeVisible();
+    expect(await openingAnimations(page)).toEqual([]);
+    await expect(details(page)).toHaveCSS("opacity", "1");
+  });
+});
+
+test.describe('"Not settled." in Job details', () => {
+  for (const width of [360, 1280]) {
+    test(`stays on one line at ${String(width)}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openTerms(page);
+      await line(page).click();
+      const words = details(page).locator(".unsettled");
+      await expect(words).toHaveCount(2);
+      for (const item of await words.all())
+        expect(
+          await item.evaluate((element) => element.getClientRects().length),
+        ).toBe(1);
+    });
+  }
+});
 
 test.describe("answering in Job details", () => {
   for (const answer of ANSWERS) {

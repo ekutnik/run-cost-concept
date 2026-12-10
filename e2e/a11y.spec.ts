@@ -8,7 +8,7 @@ import {
   running,
   withRealTimers,
 } from "./run";
-import { line, openTerms } from "./terms";
+import { detailsOpened, line, openTerms } from "./terms";
 
 async function expectNoViolations(page: Page) {
   const { violations } = await withRealTimers(page, () =>
@@ -166,6 +166,7 @@ for (const width of [360, 1280]) {
     }) => {
       await page.setViewportSize({ width, height: 800 });
       await reach(page);
+      await detailsOpened(page);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations).toEqual([]);
     });
