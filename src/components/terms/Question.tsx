@@ -5,7 +5,7 @@ import { ArrowIcon } from "../icons";
 import { Bubble } from "../Message";
 import { Rich } from "../Rich";
 
-/** The id of a question's bubble, for Catch up and "See the question". */
+/** The id of a question's bubble, for Catch up. */
 export const questionId = (question: QuestionId) => `question-${question}`;
 
 /**
@@ -26,35 +26,53 @@ export function Question<A extends string>({
   readonly answers: Readonly<Record<A, string>>;
   /** Eva's answer, once given. */
   readonly chosen: A | undefined;
-  /** Catch up or "See the question" went here last. */
+  /** Catch up went here last. */
   readonly marked: boolean;
   readonly onAnswer: (answer: A) => void;
 }) {
-  const choices = Object.entries(answers) as [A, string][];
   return (
     <Bubble id={questionId(question)} marked={marked}>
       <p>
         <Rich text={text} />
       </p>
       {chosen === undefined ? (
-        <div className="actions">
-          {choices.map(([answer, label]) => (
-            <button
-              key={answer}
-              type="button"
-              className="thread-button"
-              onClick={() => {
-                onAnswer(answer);
-              }}
-            >
-              <ArrowIcon />
-              {label}
-            </button>
-          ))}
-        </div>
+        <AnswerButtons answers={answers} onAnswer={onAnswer} />
       ) : (
         <p className="quiet small">{answered(answers[chosen])}</p>
       )}
     </Bubble>
+  );
+}
+
+/**
+ * A question's answers as Viktor's buttons, with arrows. The same buttons
+ * in the thread and in Job details (spec v2 5.5): pressing one is the same
+ * answer, wherever it is given.
+ */
+export function AnswerButtons<A extends string>({
+  answers,
+  onAnswer,
+}: {
+  /** Each answer and its button's label, in order. */
+  readonly answers: Readonly<Record<A, string>>;
+  readonly onAnswer: (answer: A) => void;
+}) {
+  const choices = Object.entries(answers) as [A, string][];
+  return (
+    <div className="actions">
+      {choices.map(([answer, label]) => (
+        <button
+          key={answer}
+          type="button"
+          className="thread-button"
+          onClick={() => {
+            onAnswer(answer);
+          }}
+        >
+          <ArrowIcon />
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }

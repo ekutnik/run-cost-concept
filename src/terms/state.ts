@@ -35,7 +35,7 @@ export interface TermsState {
   /** How many times Start again was pressed: the message box starts empty. */
   readonly restarts: number;
   /**
-   * The question Catch up or "See the question" last went to, marked until
+   * The question Catch up last went to, marked until
    * it is answered (spec v2 5.7).
    */
   readonly lookingAt: Question | undefined;
@@ -54,7 +54,7 @@ export type TermsEvent =
     }
   /** The suggested sentence is sent: Viktor will ask at the limit. */
   | { readonly type: "setLimit"; readonly at: number }
-  /** Catch up or "See the question" goes to a question and marks it. */
+  /** Catch up goes to a question and marks it. */
   | { readonly type: "lookAt"; readonly question: Question }
   /** Send or Enter with any other text: nothing is sent. */
   | { readonly type: "refuseSend" }

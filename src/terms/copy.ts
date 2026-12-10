@@ -45,7 +45,7 @@ export const TERMS_PROBLEM = {
   ],
   steps: [
     "Click the line to see every term and where it came from.",
-    "Answer one of Viktor's questions. The line changes.",
+    "Answer one of Viktor's questions, there or in the chat. The line changes.",
     "Press Tab in the message box, then Enter. A limit appears.",
   ],
   note: [
@@ -158,7 +158,6 @@ export const DETAILS = {
   usedWithLimit: `${credits(FACTS.usedSoFar.value)} used so far. Asks before a run passes ${limit}.`,
   nothingSpent: "Nothing is spent while Viktor waits on you.",
   notSettled: "Not settled.",
-  seeQuestion: "See the question",
   source: {
     request: `From your request, ${FACTS.setUpOn.value}`,
     viktor: "Added by Viktor",

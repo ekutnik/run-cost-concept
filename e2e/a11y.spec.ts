@@ -135,6 +135,23 @@ const TERMS_STATES: Record<string, (page: Page) => Promise<void>> = {
     await page.locator(".catch-up").click();
     await page.locator(".catch-up").click();
   },
+  "terms: Job details, one answered there": async (page) => {
+    await openTerms(page);
+    await line(page).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Put them back" })
+      .click();
+  },
+  "terms: Job details, both answered there": async (page) => {
+    await openTerms(page);
+    await line(page).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Keep them out" }).click();
+    await dialog
+      .getByRole("button", { name: "Keep the routine instead" })
+      .click();
+  },
   "terms: after Start again": async (page) => {
     await openTerms(page);
     await page.getByRole("button", { name: "Keep them out" }).click();

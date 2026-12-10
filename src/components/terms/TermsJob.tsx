@@ -110,7 +110,7 @@ export function TermsJob({
         : "";
 
   /**
-   * Catch up and "See the question": mark the question, bring it into view
+   * Catch up: mark the question, bring it into view
    * if it isn't, then focus its first button.
    */
   const goTo = (question: QuestionId) => {
@@ -222,7 +222,12 @@ export function TermsJob({
       <JobDetails
         state={state}
         ref={detailsRef}
-        onSeeQuestion={goTo}
+        onAnswerDocs={(answer) => {
+          dispatch({ type: "answerDocs", answer, at: Date.now() });
+        }}
+        onAnswerFriday={(answer) => {
+          dispatch({ type: "answerFriday", answer, at: Date.now() });
+        }}
         onClosed={() => {
           // Esc or Close. Browsers that don't focus a clicked button leave
           // focus nowhere; it belongs back on the line.
