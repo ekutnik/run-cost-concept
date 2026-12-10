@@ -72,6 +72,7 @@ describe("colour tokens", () => {
   it.each([
     ["ink", "bg"],
     ["ink", "bubble"],
+    ["ink", "lavender"],
     ["quiet", "bg"],
     ["quiet", "bubble"],
     ["violet-text", "bg"],

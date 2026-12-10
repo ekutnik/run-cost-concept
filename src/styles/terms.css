@@ -1,0 +1,444 @@
+/* The terms concept (spec v2): its job header, thread, dock and dialog. */
+
+/*
+ * The title and the terms line stick just under the banner while the
+ * thread scrolls (the concept sets `--banner-height`). The padding keeps
+ * the title off the banner once stuck.
+ */
+.terms-header {
+  position: sticky;
+  top: var(--banner-height, 0);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  margin-top: calc(-1 * var(--space-12));
+  padding-top: var(--space-12);
+  background: var(--bg);
+}
+
+/* The job's tile before its title, as Viktor's header has. Not Viktor's icon. */
+.terms-title-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-4) + var(--space-6));
+}
+
+.job-tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-24) + var(--space-4));
+  height: calc(var(--space-24) + var(--space-4));
+  border-radius: var(--radius-control);
+  background: var(--lavender);
+  color: var(--violet-text);
+}
+
+.job-tile .icon {
+  width: var(--space-16);
+  height: var(--space-16);
+}
+
+.terms-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+/* The line: quiet, between two rules, a chevron at the right edge. */
+.terms-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--control-height);
+  padding: var(--space-8) 0;
+  border: 0;
+  border-block: 1px solid var(--line);
+  background: transparent;
+  color: var(--quiet);
+  font-size: var(--text-small);
+  text-align: left;
+}
+
+.terms-line:hover {
+  color: var(--ink);
+}
+
+/* Each part, with the separator before it, wraps as one: no row ends in a dot. */
+.terms-parts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-6);
+}
+
+.terms-part {
+  white-space: nowrap;
+}
+
+/* Under 40rem: one row, clipped at the end. The schedule comes first. */
+@media (max-width: 39.9375rem) {
+  .terms-parts {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* The one term in colour: waiting on an answer. */
+.unsettled {
+  color: var(--violet-text);
+  font-weight: var(--weight-medium);
+}
+
+/* Date lines in the thread: "Tue 8 Dec", "Today". */
+.thread-date {
+  margin: 0;
+  align-self: center;
+  color: var(--quiet);
+  font-size: var(--text-label);
+}
+
+/* "Terms updated." under a reply. */
+.reply-footer {
+  margin: 0;
+  padding: 0 var(--space-4);
+}
+
+/* Catch up and the message box stick together at the bottom of the job. */
+.terms-dock {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  background: var(--bg);
+}
+
+.terms-dock .composer-dock {
+  position: static;
+}
+
+/* Catch up: Viktor's chip, fully rounded, the count in quiet text. */
+.catch-up {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--control-line);
+  border-radius: calc(var(--control-height) / 2);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+.catch-up:hover {
+  background: var(--bubble);
+}
+
+/*
+ * Job details: a modal dialog. When it is taller than the screen, the title
+ * row and the footer stay put and only the terms scroll between them.
+ */
+.details {
+  width: min(35rem, 100% - 2 * var(--space-16));
+  max-width: none;
+  max-height: calc(100% - 2 * var(--space-16));
+  padding: var(--space-16) var(--space-24);
+  border: 0;
+  border-radius: var(--radius-dialog);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.details[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  overflow: hidden;
+}
+
+.details-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  overflow-y: auto;
+}
+
+/* Inside the dialog's edge, where an outside ring would be cut off. */
+.details-body:focus-visible {
+  outline-offset: calc(-1 * var(--space-4) / 2);
+}
+
+.details-head,
+.details-foot {
+  flex: none;
+}
+
+.details::backdrop {
+  background: var(--scrim);
+}
+
+.details-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.details-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--quiet);
+}
+
+.close:hover {
+  background: var(--bubble);
+  color: var(--ink);
+}
+
+.details-heading {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+}
+
+.details-heading .quiet {
+  font-weight: var(--weight-regular);
+}
+
+/* The terms: label left in a 6rem column, value right, a rule between. */
+.terms {
+  margin: 0;
+}
+
+.term {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  column-gap: var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--line);
+}
+
+.term:first-child {
+  padding-top: var(--space-4);
+  border-top: 0;
+}
+
+/* The label's line box matches the value's, so they start level. */
+.term dt {
+  color: var(--quiet);
+  font-size: var(--text-label);
+  line-height: calc(var(--text-body) * var(--leading));
+}
+
+.term dd {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.term-item p {
+  margin: 0;
+}
+
+.term-row {
+  display: block;
+}
+
+.term-source {
+  color: var(--quiet);
+  font-size: var(--text-label);
+}
+
+/* Under 30rem the label sits above its value. */
+@media (max-width: 29.9375rem) {
+  .term {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-4);
+  }
+}
+
+/* An unsettled term: its sentence, then Viktor's buttons 8px under it. */
+.term-item--open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/*
+ * A term just answered in Job details: highlighted once, as the line
+ * highlights a change, then back to its own colour.
+ */
+.term-changed {
+  margin-inline: calc(-1 * var(--space-4) / 2);
+  padding-inline: calc(var(--space-4) / 2);
+  border-radius: calc(var(--space-4) / 2);
+  box-decoration-break: clone;
+  animation: highlight-once var(--ease-meter) ease-out var(--highlight-hold)
+    both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-changed {
+    animation: none;
+  }
+}
+
+.details-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.details-foot p {
+  margin: 0;
+}
+
+/*
+ * A part of the line that just changed: ink on lavender, held, then eased
+ * back to quiet text. With reduced motion it changes with no highlight.
+ */
+.terms-part--changed {
+  margin-inline: calc(-1 * var(--space-4) / 2);
+  padding-inline: calc(var(--space-4) / 2);
+  border-radius: calc(var(--space-4) / 2);
+  animation: terms-changed var(--ease-meter) ease-out var(--highlight-hold) both;
+}
+
+@keyframes terms-changed {
+  from {
+    background: var(--lavender);
+    color: var(--ink);
+  }
+
+  to {
+    background: transparent;
+    color: var(--quiet);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terms-part--changed {
+    animation: none;
+  }
+}
+
+/* The suggestion sits where the text goes, over the empty box. */
+.composer-field {
+  display: grid;
+}
+
+.composer-field > textarea,
+.suggestion {
+  grid-area: 1 / 1;
+}
+
+.suggestion {
+  z-index: 1;
+  justify-self: start;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-8);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  font-style: italic;
+  text-align: left;
+}
+
+.key {
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-control);
+  background: var(--bubble);
+  color: var(--quiet);
+  font-size: var(--text-label);
+  font-style: normal;
+}
+
+/*
+ * When the concept opens, the whole line is highlighted once: each part
+ * reaches into the gap beside it, so the parts read as one band. The
+ * unsettled part eases back to its own colour.
+ */
+.terms-line--opening .terms-part {
+  margin-inline: calc(-1 * var(--space-6) / 2);
+  padding-inline: calc(var(--space-6) / 2);
+  animation: highlight-once var(--ease-meter) ease-out var(--highlight-hold)
+    both;
+}
+
+/* One band: rounded at its two ends only. */
+.terms-line--opening .visually-hidden + .terms-part {
+  border-start-start-radius: calc(var(--space-4) / 2);
+  border-end-start-radius: calc(var(--space-4) / 2);
+}
+
+.terms-line--opening .terms-part:last-of-type {
+  border-start-end-radius: calc(var(--space-4) / 2);
+  border-end-end-radius: calc(var(--space-4) / 2);
+}
+
+@keyframes highlight-once {
+  from {
+    background: var(--lavender);
+    color: var(--ink);
+  }
+
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terms-line--opening .terms-part {
+    animation: none;
+  }
+}
+
+/*
+ * The question Catch up went to (spec v2 5.7): an ink outline 3px outside
+ * the bubble, following its radius, as Viktor marks it.
+ */
+.bubble--marked {
+  outline: 1px solid var(--ink);
+  outline-offset: calc(var(--space-6) / 2);
+}
+
+/*
+ * The header and the dock reach 4px past the column, so a marked bubble's
+ * outline goes behind them with it, not beside them.
+ */
+.terms-header,
+.terms-dock {
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+}

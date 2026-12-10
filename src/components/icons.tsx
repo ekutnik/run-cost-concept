@@ -42,6 +42,40 @@ export function ChevronIcon() {
   );
 }
 
+/** At the right end of the terms line: it opens Job details. */
+export function ChevronRightIcon() {
+  return (
+    <svg
+      className="icon icon--chevron"
+      aria-hidden="true"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4.5 3l3 3-3 3" />
+    </svg>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    >
+      <path d="M2 2l10 10M12 2L2 12" />
+    </svg>
+  );
+}
+
 export function SendIcon() {
   return (
     <svg
@@ -91,6 +125,23 @@ export function FileIcon() {
     >
       <path d="M4 1.5h5l3 3v10H4z" />
       <path d="M6.5 8h3M6.5 10.5h3" />
+    </svg>
+  );
+}
+
+/** Three plain lines: the job's tile. Not Viktor's icon. */
+export function JobIcon() {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    >
+      <path d="M3 4.5h10M3 8h10M3 11.5h7" />
     </svg>
   );
 }

@@ -85,6 +85,86 @@ body {
   font-weight: var(--weight-strong);
 }
 
+/*
+ * The terms panel (spec v2 5.2) stays put while the job scrolls: from 60rem
+ * wide, in a window at least 38rem tall. Otherwise it scrolls with the page.
+ */
+@media (min-width: 60rem) and (min-height: 38rem) {
+  .problem--pinned {
+    position: sticky;
+    top: calc(var(--banner-height, 0px) + var(--space-24));
+    /*
+     * Never cut off: if the panel is ever taller than the window under the
+     * banner, the nav and the layout's 32px (larger text, other fonts), it
+     * scrolls on its own, so even before the page scrolls its end is in view. The 4px around
+     * the sides and below keep focus rings inside it.
+     */
+    max-height: calc(
+      100vh - var(--banner-height, 0px) - var(--nav-height, 0px) -
+        var(--space-32)
+    );
+    overflow-y: auto;
+    margin-inline: calc(-1 * var(--space-4));
+    padding: 0 var(--space-4) var(--space-4);
+  }
+}
+
+/* Its steps: numbers in lavender badges, each step's lines beside its own. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  column-gap: var(--space-8);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-16) + var(--space-6));
+  height: calc(var(--space-16) + var(--space-6));
+  border-radius: 50%;
+  background: var(--lavender);
+  color: var(--violet-text);
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+}
+
+/* Start again on its own, the note on scripted replies under it. */
+.panel-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.panel-demo > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A link in running text: ink with a thin underline. */
+.text-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
 /* Read by screen readers, not shown: the live region. */
 .visually-hidden {
   position: absolute;
@@ -96,4 +176,50 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/*
+ * The concept nav (spec v2 5.1): under the banner, not sticky. Its links
+ * line up with the layout's columns; the current one is ink, underlined.
+ */
+.concepts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-24);
+  padding: var(--space-8) var(--space-16) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (min-width: 60rem) {
+  .concepts {
+    padding-inline: max(var(--space-32), (100% - 76rem) / 2 + var(--space-32));
+  }
+}
+
+.concepts a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-8);
+  margin-bottom: -1px;
+  padding: var(--space-4) 0 var(--space-8);
+  border-bottom: 2px solid transparent;
+  color: var(--quiet);
+  text-decoration: none;
+}
+
+.concepts a:hover {
+  color: var(--ink);
+}
+
+.concepts a[aria-current="page"] {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: var(--weight-strong);
+}
+
+.concept-tag {
+  color: var(--quiet);
+  font-size: var(--text-label);
+  font-weight: var(--weight-regular);
 }

@@ -153,6 +153,9 @@ test("Send says it is not part of this concept and does nothing", async ({
 
 test("the whole flow works with the keyboard only", async ({ page }) => {
   await estimated(page);
+  // Past the concept nav's two links (spec v2 5.1).
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("combobox", { name: "Pause at" })).toBeFocused();
   await page.keyboard.press("Tab");
@@ -209,7 +212,7 @@ test("after Start, How I worked this out sits on the left", async ({
 });
 
 test("the problem panel ends by saying how to try it", async ({ page }) => {
-  await page.goto("./");
+  await page.goto("./#cost");
   await expect(page.locator(".problem > :last-child")).toHaveText(
     "Press Start to try it. The demo controls under the message box choose how the run ends.",
   );

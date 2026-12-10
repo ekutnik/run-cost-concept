@@ -15,7 +15,7 @@ export async function open(page: Page): Promise<void> {
   });
   await page.clock.install({ time: START });
   await page.clock.pauseAt(START + 1_000);
-  await page.goto("./");
+  await page.goto("./#cost");
 }
 
 /** The timer functions the fake clock replaces and axe waits on. */
