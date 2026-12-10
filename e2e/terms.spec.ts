@@ -179,6 +179,36 @@ test.describe("the problem panel", () => {
     });
   }
 
+  test("at 1280×800 it fits, so it doesn't scroll on its own", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openTerms(page);
+    const panel = page.getByRole("region", { name: HEADING });
+    expect(
+      await panel.evaluate(
+        (element) => element.scrollHeight <= element.clientHeight,
+      ),
+    ).toBe(true);
+  });
+
+  test("pinned but taller than the window, it scrolls on its own, never cut off", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 610 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    const panel = page.getByRole("region", { name: HEADING });
+    await expect(panel).toHaveCSS("position", "sticky");
+    await expect(panel).toBeInViewport({ ratio: 1 });
+    const link = page.getByRole("link", {
+      name: "Why this matters, with sources",
+    });
+    await link.focus();
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(panel).toBeInViewport({ ratio: 1 });
+  });
+
   test("at 360px it scrolls with the page", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await openTerms(page);

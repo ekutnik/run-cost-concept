@@ -50,20 +50,28 @@ function CostConcept() {
 /**
  * Spec v2 5.3 and 5.2: the job's header, and the terms panel when pinned,
  * stick just under the banner, whose height changes with the page's width.
- * Its height is `--banner-height` on the concept's main.
+ * Its height is `--banner-height` on the concept's main, and the nav's is
+ * `--nav-height`: the pinned panel is never taller than the window below
+ * them both.
  */
 function useBannerHeight(mainRef: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const main = mainRef.current;
     const banner = document.querySelector(".banner");
-    if (main === null || banner === null) return;
+    const nav = document.querySelector(".concepts");
+    if (main === null || banner === null || nav === null) return;
     const observer = new ResizeObserver(() => {
-      main.style.setProperty(
-        "--banner-height",
-        `${String(banner.getBoundingClientRect().height)}px`,
-      );
+      for (const [name, element] of [
+        ["--banner-height", banner],
+        ["--nav-height", nav],
+      ] as const)
+        main.style.setProperty(
+          name,
+          `${String(element.getBoundingClientRect().height)}px`,
+        );
     });
     observer.observe(banner);
+    observer.observe(nav);
     return () => {
       observer.disconnect();
     };
