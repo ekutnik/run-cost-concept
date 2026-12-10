@@ -130,10 +130,12 @@ body {
 }
 
 /* Start again and what it says about the replies, under a rule. */
+/* Start again on its own, the note on scripted replies under it. */
 .panel-demo {
   display: flex;
-  align-items: center;
-  gap: var(--space-12);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
   padding-top: var(--space-12);
   border-top: 1px solid var(--line);
 }

@@ -1129,17 +1129,32 @@ test.describe("Start again, in the problem panel", () => {
     ).toBeVisible();
   });
 
-  test("its row never wraps the button, under a rule", async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 740 });
-    await openTerms(page);
-    const startAgain = button(page, "Start again");
-    await expect(startAgain).toHaveCSS("white-space", "nowrap");
-    await expect(startAgain).toHaveClass("thread-button");
-    await expect(page.locator(".panel-demo")).toHaveCSS(
-      "border-top",
-      "1px solid rgb(231, 231, 232)",
-    );
-  });
+  for (const width of [360, 1280]) {
+    test(`at ${String(width)}px the note sits under the button, under a rule`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await openTerms(page);
+      const startAgain = button(page, "Start again");
+      await expect(startAgain).toHaveCSS("white-space", "nowrap");
+      await expect(startAgain).toHaveClass("thread-button");
+      await expect(page.locator(".panel-demo")).toHaveCSS(
+        "border-top",
+        "1px solid rgb(231, 231, 232)",
+      );
+      const note = page.getByText(
+        "Viktor's replies to your answers are scripted.",
+      );
+      const [buttonBox, noteBox] = await Promise.all([
+        startAgain.boundingBox(),
+        note.boundingBox(),
+      ]);
+      expect(noteBox?.y).toBeGreaterThanOrEqual(
+        (buttonBox?.y ?? 0) + (buttonBox?.height ?? 0),
+      );
+      expect(Math.round(noteBox?.x ?? 0)).toBe(Math.round(buttonBox?.x ?? -1));
+    });
+  }
 
   test("the job column holds no demo bar", async ({ page }) => {
     await openTerms(page);
