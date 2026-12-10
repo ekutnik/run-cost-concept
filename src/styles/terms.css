@@ -189,6 +189,38 @@
   background: var(--scrim);
 }
 
+/*
+ * Job details eases in: the dialog fades in and rises 8px, the backdrop
+ * fades in. Closing is instant: the dialog is simply gone.
+ */
+.details[open] {
+  animation: details-in var(--ease-meter) ease-out;
+}
+
+.details[open]::backdrop {
+  animation: fade-in var(--ease-meter) ease-out;
+}
+
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-8));
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .details[open],
+  .details[open]::backdrop {
+    animation: none;
+  }
+}
+
 .details-head {
   display: flex;
   align-items: center;
@@ -281,6 +313,11 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-4);
   }
+}
+
+/* "Not settled." in Job details: the two words stay on one line. */
+.term-item .unsettled {
+  white-space: nowrap;
 }
 
 /* An unsettled term: its sentence, then Viktor's buttons 8px under it. */
@@ -382,6 +419,13 @@
   color: var(--quiet);
   font-size: var(--text-label);
   font-style: normal;
+}
+
+/* On a touch screen there is no Tab key: the suggestion is tapped. */
+@media (pointer: coarse) {
+  .key {
+    display: none;
+  }
 }
 
 /*

@@ -34,3 +34,22 @@ export async function between(page: Page, target: Locator) {
     box.y >= header.y + header.height - 1 && box.y + box.height <= dock.y + 1
   );
 }
+
+/**
+ * Waits until Job details has finished easing in (spec v2 5.5): tests that
+ * look at its colours, and axe, wait for it.
+ */
+export async function detailsOpened(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation instanceof CSSAnimation &&
+            ["details-in", "fade-in"].includes(animation.animationName),
+        )
+        .map((animation) => animation.finished),
+    ),
+  );
+}
