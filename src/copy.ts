@@ -19,7 +19,11 @@ const { firstNight, repo, estimate, balance } = SCENARIO;
 const estimateRange = formatRange(estimate.low.value, estimate.high.value);
 
 /** Text with some parts in bold. */
-export type RichText = readonly (string | { readonly strong: string })[];
+export type RichText = readonly (
+  | string
+  | { readonly strong: string }
+  | { readonly link: string; readonly href: string }
+)[];
 const strong = (text: string) => ({ strong: text });
 
 /** Spec section 4: always visible, at the top of the page. */

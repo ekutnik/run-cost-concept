@@ -85,6 +85,72 @@ body {
   font-weight: var(--weight-strong);
 }
 
+/*
+ * The terms panel (spec v2 5.2) stays put while the job scrolls: from 60rem
+ * wide, in a window at least 38rem tall. Otherwise it scrolls with the page.
+ */
+@media (min-width: 60rem) and (min-height: 38rem) {
+  .problem--pinned {
+    position: sticky;
+    top: calc(var(--banner-height, 0px) + var(--space-24));
+  }
+}
+
+/* Its steps: numbers in lavender badges, each step's lines beside its own. */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  column-gap: var(--space-8);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-16) + var(--space-6));
+  height: calc(var(--space-16) + var(--space-6));
+  border-radius: 50%;
+  background: var(--lavender);
+  color: var(--violet-text);
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+}
+
+/* Start again and what it says about the replies, under a rule. */
+.panel-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--line);
+}
+
+.panel-demo > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* A link in running text: ink with a thin underline. */
+.text-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
 /* Read by screen readers, not shown: the live region. */
 .visually-hidden {
   position: absolute;

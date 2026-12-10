@@ -28,34 +28,34 @@ export const NAV = {
   cost: { label: "What a run costs", tag: "v1 · 8 Dec" },
 } as const;
 
-/** Spec v2 5.2: the problem panel, figures and leads in bold. */
+/**
+ * Spec v2 5.2: the problem panel. Short: what the proposal is, three steps
+ * to try it, Start again, and where the sources are.
+ */
 export const TERMS_PROBLEM = {
-  heading: "Show the terms of the job in the job",
-  intro:
-    "I gave Viktor a job in plain words: draft release notes every Friday and post only after I approve. Two days later I wanted to check what we had agreed.",
-  moments: [
-    [
-      strong("I had to ask."),
-      " Viktor listed everything in one answer: the outcome, the schedule, three things it asks before doing, and about ",
-      strong(range),
-      " credits a run. None of it is on a screen. Asking cost ",
-      strong(credits(FACTS.termsAnswerCost.value)),
-      " credits, as much as Viktor expects a weekly run to cost.",
-    ],
-    [
-      strong("Two runs were set for Friday"),
-      `, because I had sent the request in two places. One is at ${routineAt} and one at ${checkInAt}, and only one is on the Routines page. Both stay on until I choose.`,
-    ],
-    [
-      strong("Two of Viktor's questions were still open."),
-      " Catch up took me straight to each one, which works well. What it can't show is which part of the job stays unsettled until I answer.",
-    ],
-  ] satisfies readonly RichText[],
-  insight:
-    "Viktor knows the terms and tracks its open questions. This concept puts the terms on one line under the job's title, with the full list in Job details. They stay plain words: to change one you tell Viktor, and the line changes when Viktor confirms.",
-  tryIt:
-    "Open the line under the title. Then answer one of the two questions, or press Tab in the message box and send the suggestion.",
-  note: 'This is version 2. Version 1 looked only at what a run costs. It\'s still here, under "What a run costs". Cost turned out to be one term among several.',
+  heading: "Show what Viktor agreed to do, inside the job",
+  intro: [
+    "I gave Viktor a job in plain words. Two days later I wanted to check what we had agreed, and I had to ask. The answer cost ",
+    strong(credits(FACTS.termsAnswerCost.value)),
+    " credits, as much as Viktor expects a weekly run to cost.",
+  ],
+  insight: [
+    strong("My proposal is the line under the job's title."),
+    " It says when Viktor runs, what Viktor asks first and what a run costs. The part in colour isn't settled yet. Try it:",
+  ],
+  steps: [
+    "Click the line to see every term and where it came from.",
+    "Answer one of Viktor's questions. The line changes.",
+    "Press Tab in the message box, then Enter. A limit appears.",
+  ],
+  note: [
+    "The job is my real one, from 8 and 9 December. ",
+    {
+      link: "Why this matters, with sources",
+      href: "https://github.com/ekutnik/run-cost-concept#readme",
+    },
+    ".",
+  ],
 };
 
 /** Spec v2 5.3 and 5.4: the job, its title and the thread's date lines. */
@@ -194,9 +194,10 @@ export const TERMS_COMPOSER = {
 } as const;
 
 /** Spec v2 5.8: the demo controls. */
+/** Spec v2 5.2 and 5.8: the one demo control, in the problem panel. */
 export const TERMS_DEMO = {
-  note: "Not part of the proposal. Viktor's replies to your answers are scripted.",
   startAgain: "Start again",
+  note: "Viktor's replies to your answers are scripted.",
 } as const;
 
 /** Spec v2 5.1: the page's title, by concept. index.html carries the terms one. */

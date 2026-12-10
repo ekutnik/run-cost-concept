@@ -1,21 +1,21 @@
-import { Fragment, useEffect, useReducer, useRef, type RefObject } from "react";
+import { Fragment, useRef, type Dispatch, type RefObject } from "react";
 import {
   QUESTION,
   REPLY,
   TERMS_COMPOSER,
-  TERMS_DEMO,
   TERMS_JOB,
   UPDATED,
 } from "../../terms/copy";
 import {
   answerTo,
-  initialTerms,
+  nextToLook,
   openQuestions,
-  reduce,
   type Question as QuestionId,
   type Said,
+  type TermsEvent,
+  type TermsState,
 } from "../../terms/state";
-import { DemoBar } from "../DemoBar";
+import { JobIcon } from "../icons";
 import { Bubble, UserMessage, ViktorMessage } from "../Message";
 import { showUnder, useRevealNew } from "../reveal";
 import { CatchUp } from "./CatchUp";
@@ -77,39 +77,26 @@ function turnsOf(said: readonly Said[]): readonly Turn[] {
 }
 
 /**
- * Spec v2 5.3: the header sticks just under the banner, whose height
- * changes with the width of the page.
+ * Spec v2 5.3 to 5.7: the job, and only Viktor's interface. A sticky header
+ * with the title and the terms line, the thread with Viktor's two open
+ * questions, the live region, and the dock (Catch up and the message box).
+ * Job details opens from the line. Its state is the concept's, shared with
+ * Start again in the problem panel.
  */
-function useUnderBanner(headerRef: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const header = headerRef.current;
-    const banner = document.querySelector(".banner");
-    if (header === null || banner === null) return;
-    const observer = new ResizeObserver(() => {
-      header.style.top = `${String(banner.getBoundingClientRect().height)}px`;
-    });
-    observer.observe(banner);
-    return () => {
-      observer.disconnect();
-    };
-  }, [headerRef]);
-}
-
-/**
- * Spec v2 5.3 to 5.8: the job. A sticky header with the title and the terms
- * line, the thread with Viktor's two open questions, the live region, the
- * dock (Catch up and the message box) and the demo controls under it. Job
- * details opens from the line.
- */
-export function TermsJob() {
-  const [state, dispatch] = useReducer(reduce, initialTerms);
+export function TermsJob({
+  state,
+  dispatch,
+  titleRef,
+}: {
+  readonly state: TermsState;
+  readonly dispatch: Dispatch<TermsEvent>;
+  /** Start again moves focus here. */
+  readonly titleRef: RefObject<HTMLHeadingElement | null>;
+}) {
   const jobRef = useRef<HTMLElement>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
   const lineRef = useRef<HTMLButtonElement>(null);
   const detailsRef = useRef<HTMLDialogElement>(null);
   useRevealNew(jobRef, BOUNDS);
-  useUnderBanner(headerRef);
 
   const docs = answerTo(state, "docs");
   const friday = answerTo(state, "friday");
@@ -122,8 +109,12 @@ export function TermsJob() {
         ? UPDATED.startedAgain
         : "";
 
-  /** Catch up and "See the question": the question, then its first button. */
+  /**
+   * Catch up and "See the question": mark the question, bring it into view
+   * if it isn't, then focus its first button.
+   */
   const goTo = (question: QuestionId) => {
+    dispatch({ type: "lookAt", question });
     const bubble = document.getElementById(questionId(question));
     if (bubble === null) return;
     showUnder(bubble, BOUNDS);
@@ -136,15 +127,20 @@ export function TermsJob() {
 
   return (
     <section ref={jobRef} className="job" aria-labelledby="terms-job-heading">
-      <header ref={headerRef} className="terms-header">
-        <h2
-          id="terms-job-heading"
-          className="terms-title"
-          ref={titleRef}
-          tabIndex={-1}
-        >
-          {TERMS_JOB.title}
-        </h2>
+      <header className="terms-header">
+        <div className="terms-title-row">
+          <span className="job-tile" aria-hidden="true">
+            <JobIcon />
+          </span>
+          <h2
+            id="terms-job-heading"
+            className="terms-title"
+            ref={titleRef}
+            tabIndex={-1}
+          >
+            {TERMS_JOB.title}
+          </h2>
+        </div>
         <TermsLine
           state={state}
           ref={lineRef}
@@ -165,6 +161,7 @@ export function TermsJob() {
             text={QUESTION.docs.text}
             answers={QUESTION.docs.answers}
             chosen={docs?.answer}
+            marked={state.lookingAt === "docs"}
             onAnswer={(answer) => {
               dispatch({ type: "answerDocs", answer, at: Date.now() });
               focusLine();
@@ -175,6 +172,7 @@ export function TermsJob() {
             text={QUESTION.friday.text}
             answers={QUESTION.friday.answers}
             chosen={friday?.answer}
+            marked={state.lookingAt === "friday"}
             onAnswer={(answer) => {
               dispatch({ type: "answerFriday", answer, at: Date.now() });
               focusLine();
@@ -208,28 +206,18 @@ export function TermsJob() {
       <p className="visually-hidden" role="status">
         {announcement}
       </p>
-      <div className="composer-area">
-        <div className="terms-dock">
-          <CatchUp open={openQuestions(state)} onGo={goTo} />
-          <TermsComposer
-            key={state.restarts}
-            limitSet={limitSet}
-            sendNote={state.sendNote}
-            dispatch={dispatch}
-          />
-        </div>
-        <DemoBar inline note={<p className="quiet small">{TERMS_DEMO.note}</p>}>
-          <button
-            type="button"
-            className="thread-button"
-            onClick={() => {
-              dispatch({ type: "reset" });
-              titleRef.current?.focus();
-            }}
-          >
-            {TERMS_DEMO.startAgain}
-          </button>
-        </DemoBar>
+      <div className="terms-dock">
+        <CatchUp
+          open={openQuestions(state).length}
+          next={nextToLook(state)}
+          onGo={goTo}
+        />
+        <TermsComposer
+          key={state.restarts}
+          limitSet={limitSet}
+          sendNote={state.sendNote}
+          dispatch={dispatch}
+        />
       </div>
       <JobDetails
         state={state}

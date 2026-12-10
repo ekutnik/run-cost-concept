@@ -1,6 +1,5 @@
 import type { Dispatch } from "react";
 import { DEMO } from "../copy";
-import { DemoBar } from "./DemoBar";
 import { OUTCOMES, type Outcome } from "../run/scenario";
 import type { RunEvent } from "../run/state";
 
@@ -22,15 +21,15 @@ export function DemoControls({
   readonly onRunAgain: () => void;
 }) {
   return (
-    <DemoBar
-      note={
-        ended ? (
+    <section className="demo" aria-labelledby="demo-heading">
+      <div className="demo-head">
+        <h2 id="demo-heading">{DEMO.heading}</h2>
+        {ended ? (
           <p className="demo-cue small">{DEMO.cue}</p>
         ) : (
           <p className="quiet small">{DEMO.note}</p>
-        )
-      }
-    >
+        )}
+      </div>
       <div className="demo-row">
         <fieldset>
           <legend className="visually-hidden">{DEMO.legend}</legend>
@@ -53,6 +52,6 @@ export function DemoControls({
           {DEMO.runAgain}
         </button>
       </div>
-    </DemoBar>
+    </section>
   );
 }
