@@ -129,7 +129,6 @@ body {
   font-weight: var(--weight-strong);
 }
 
-/* Start again and what it says about the replies, under a rule. */
 /* Start again on its own, the note on scripted replies under it. */
 .panel-demo {
   display: flex;
