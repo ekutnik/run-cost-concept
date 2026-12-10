@@ -45,8 +45,8 @@ A read-back, not a settings screen.
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | One line under the job's title | "Fridays 15:00 · Asks before posting · About 150–300 credits a run". Always in view. The only part in colour is the part that isn't settled.              |
 | Job details                    | Viktor already has this window, with Access, Model and Mute. The terms go on top: each one, where it came from (my request, or added by Viktor) and when. |
-| An unsettled term              | It links to Viktor's question in the thread. Catch up stays as it is.                                                                                     |
-| Changing a term                | You tell Viktor, in a click or a sentence. The line changes when Viktor confirms. Nothing in Job details can be edited.                                   |
+| An unsettled term              | Viktor's question buttons are right there, so you can answer without leaving. It is the same answer as in the thread. Catch up stays as it is.            |
+| Changing a term                | You tell Viktor, in a click or a sentence. The line changes when Viktor confirms. Job details has no settings: no fields, no toggles.                     |
 
 Try the sentence the message box suggests. It is the kind of sentence the launch thread recommended, and it becomes a dated term on screen.
 
@@ -62,7 +62,7 @@ Try the sentence the message box suggests. It is the kind of sentence the launch
 
 ## What I left out, on purpose
 
-- **Editing terms in Job details.** That would be the settings screen. Terms change the way they were set: by telling Viktor.
+- **Editing terms in Job details.** Fields and toggles would make it the settings screen. Terms change the way they were set: by telling Viktor. Answering Viktor's own question there is the one thing you can do.
 - **Locks and instructions.** Viktor's guide separates a tool's approval setting from a sentence in the task. Job details could mark each rule as one or the other. I don't know enough about how each is enforced to draw that line.
 - **Catch up's stepper.** It's Viktor's and it works. The prototype has only the chip.
 - **Access, Model and Mute.** They stay as they are, so I didn't redraw them.
