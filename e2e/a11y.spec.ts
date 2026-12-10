@@ -130,6 +130,11 @@ const TERMS_STATES: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole("button", { name: "Send" }).click();
     await line(page).click();
   },
+  "terms: Catch up, a question marked": async (page) => {
+    await openTerms(page);
+    await page.locator(".catch-up").click();
+    await page.locator(".catch-up").click();
+  },
   "terms: after Start again": async (page) => {
     await openTerms(page);
     await page.getByRole("button", { name: "Keep them out" }).click();

@@ -9,10 +9,13 @@ import {
   status,
 } from "./terms";
 
-/** Spec v2: the terms concept, PR A (5.1 to 5.5, 5.7, 5.9). */
+/** Spec v2: the terms concept. */
 
 const VIOLET_TEXT = "rgb(82, 53, 216)";
 const QUIET = "rgb(99, 99, 108)";
+const HEADING = "Show what Viktor agreed to do, inside the job";
+const LAVENDER = "rgb(228, 224, 242)";
+const NONE = "rgba(0, 0, 0, 0)";
 const heading = (page: Page, name: string) =>
   page.getByRole("heading", { name, exact: true });
 
@@ -22,15 +25,23 @@ test.describe("the concept nav", () => {
     const nav = page.getByRole("navigation", { name: "Concepts" });
     const terms = nav.getByRole("link", { name: /^The terms of the job/ });
     const cost = nav.getByRole("link", { name: /^What a run costs/ });
+    // In the order they were made: v1 left, v2 right; v2 opens.
+    await expect(nav.getByRole("link")).toHaveText([
+      "What a run costs v1 · 8 Dec",
+      "The terms of the job v2 · 10 Dec",
+    ]);
+    const [costBox, termsBox] = await Promise.all([
+      cost.boundingBox(),
+      terms.boundingBox(),
+    ]);
+    expect(costBox?.x ?? 0).toBeLessThan(termsBox?.x ?? 0);
     await expect(terms).toHaveAttribute("aria-current", "page");
     await expect(terms).toHaveText("The terms of the job v2 · 10 Dec");
     await expect(terms).toHaveCSS("font-weight", "600");
     await expect(cost).not.toHaveAttribute("aria-current");
     await expect(cost).toHaveText("What a run costs v1 · 8 Dec");
     await expect(cost).toHaveCSS("color", QUIET);
-    await expect(
-      heading(page, "Show the terms of the job in the job"),
-    ).toBeVisible();
+    await expect(heading(page, HEADING)).toBeVisible();
   });
 
   test("switches to the cost concept and back, Back button included", async ({
@@ -47,9 +58,7 @@ test.describe("the concept nav", () => {
     ).toHaveAttribute("aria-current", "page");
     await expect(line(page)).toHaveCount(0);
     await page.goBack();
-    await expect(
-      heading(page, "Show the terms of the job in the job"),
-    ).toBeVisible();
+    await expect(heading(page, HEADING)).toBeVisible();
     await expect(
       heading(page, "Show the cost where the work happens"),
     ).toHaveCount(0);
@@ -58,9 +67,7 @@ test.describe("the concept nav", () => {
   for (const hash of ["#terms", "#elsewhere"]) {
     test(`${hash} shows the terms`, async ({ page }) => {
       await openTerms(page, hash);
-      await expect(
-        heading(page, "Show the terms of the job in the job"),
-      ).toBeVisible();
+      await expect(heading(page, HEADING)).toBeVisible();
     });
   }
 
@@ -75,26 +82,123 @@ test.describe("the concept nav", () => {
 });
 
 test.describe("the problem panel", () => {
-  test("says what happened, word for word, the version note last", async ({
+  test("says what the proposal is, word for word, in this order", async ({
     page,
   }) => {
     await openTerms(page);
-    const panel = page.locator(".problem");
-    await expect(panel.locator("li").nth(0)).toHaveText(
-      "I had to ask. Viktor listed everything in one answer: the outcome, the schedule, three things it asks before doing, and about 150 –⁠ 300 credits a run. None of it is on a screen. Asking cost 225 credits, as much as Viktor expects a weekly run to cost.",
-    );
-    await expect(panel.locator("strong")).toHaveText([
-      "I had to ask.",
-      "150 –⁠ 300",
-      "225",
-      "Two runs were set for Friday",
-      "Two of Viktor's questions were still open.",
+    const panel = page.getByRole("region", { name: HEADING });
+    await expect(panel.locator(":scope > *")).toHaveText([
+      HEADING,
+      "I gave Viktor a job in plain words. Two days later I wanted to check what we had agreed, and I had to ask. The answer cost 225 credits, as much as Viktor expects a weekly run to cost.",
+      "My proposal is the line under the job's title. It says when Viktor runs, what Viktor asks first and what a run costs. The part in colour isn't settled yet. Try it:",
+      "Click the line to see every term and where it came from.Answer one of Viktor's questions. The line changes.Press Tab in the message box, then Enter. A limit appears.",
+      "Start againViktor's replies to your answers are scripted.",
+      "The job is my real one, from 8 and 9 December. Why this matters, with sources.",
     ]);
-    const note = panel.locator(":scope > :last-child");
-    await expect(note).toHaveText(
-      'This is version 2. Version 1 looked only at what a run costs. It\'s still here, under "What a run costs". Cost turned out to be one term among several.',
+    await expect(panel.locator("strong")).toHaveText([
+      "225",
+      "My proposal is the line under the job's title.",
+    ]);
+    await expect(panel.getByText(/This is version 2/)).toHaveCount(0);
+    await expect(panel.locator(":scope > :last-child")).toHaveCSS(
+      "color",
+      QUIET,
     );
-    await expect(note).toHaveCSS("color", QUIET);
+  });
+
+  test("lists the three steps, numbered in lavender badges", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    const steps = page.getByRole("list").filter({ hasText: "Click the line" });
+    await expect(steps.getByRole("listitem")).toHaveCount(3);
+    expect(await steps.evaluate((element) => element.tagName)).toBe("OL");
+    const badge = await steps
+      .getByRole("listitem")
+      .nth(1)
+      .evaluate((item) => {
+        const style = getComputedStyle(item, "::before");
+        return [
+          style.content,
+          style.width,
+          style.height,
+          style.borderRadius,
+          style.backgroundColor,
+          style.color,
+          style.fontSize,
+          style.fontWeight,
+        ];
+      });
+    expect(badge).toEqual([
+      "counter(step)",
+      "22px",
+      "22px",
+      "50%",
+      LAVENDER,
+      VIOLET_TEXT,
+      "12px",
+      "600",
+    ]);
+  });
+
+  test("links to the README, ink with a thin underline", async ({ page }) => {
+    await openTerms(page);
+    const link = page.getByRole("link", {
+      name: "Why this matters, with sources",
+    });
+    await expect(link).toHaveAttribute(
+      "href",
+      "https://github.com/ekutnik/run-cost-concept#readme",
+    );
+    await expect(link).toHaveCSS("color", "rgb(39, 39, 42)");
+    await expect(link).toHaveCSS("text-decoration-line", "underline");
+  });
+
+  for (const height of [800, 650]) {
+    test(`at 1280×${String(height)} it stays put while the job scrolls`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1280, height });
+      await openTerms(page);
+      const panel = page.getByRole("region", { name: HEADING });
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      await page.mouse.wheel(0, 2_000);
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY))
+        .toBeGreaterThan(0);
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      const [banner, box] = await Promise.all([
+        page.locator(".banner").boundingBox(),
+        panel.boundingBox(),
+      ]);
+      // 24px under the banner, and not cut off.
+      expect(Math.round(box?.y ?? 0)).toBe(
+        Math.round((banner?.y ?? 0) + (banner?.height ?? 0) + 24),
+      );
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height);
+    });
+  }
+
+  test("at 360px it scrolls with the page", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openTerms(page);
+    const panel = page.getByRole("region", { name: HEADING });
+    const before = (await panel.boundingBox())?.y ?? 0;
+    await page.evaluate(() => {
+      window.scrollBy(0, 300);
+    });
+    expect((await panel.boundingBox())?.y ?? 0).toBeCloseTo(before - 300, 0);
+  });
+
+  test("in a window under 38rem tall it scrolls with the page", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 560 });
+    await openTerms(page);
+    await expect(page.getByRole("region", { name: HEADING })).toHaveCSS(
+      "position",
+      "static",
+    );
   });
 });
 
@@ -496,33 +600,118 @@ test.describe("Job details keeps its title row and footer in view", () => {
 });
 
 test.describe("Catch up", () => {
-  test("counts the open questions and goes to the first, then the next", async ({
+  const OUTLINE = "1px solid rgb(39, 39, 42)";
+  const docsBubble = (page: Page) => page.locator("#question-docs");
+  const fridayBubble = (page: Page) => page.locator("#question-friday");
+
+  test("marks the first open question, even when it's already on screen", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await openTerms(page);
     const chip = page.locator(".catch-up");
     await expect(chip).toHaveText("Catch up 2");
     await expect(chip).toHaveAccessibleName("Catch up: 2 open questions");
+    await expect(docsBubble(page)).toHaveCSS("outline-style", "none");
 
+    // Scroll so the first question is wholly on screen: nothing should move.
+    await docsBubble(page).evaluate((bubble) => {
+      const header = document.querySelector(".terms-header");
+      const top = header?.getBoundingClientRect().bottom ?? 0;
+      window.scrollBy(0, bubble.getBoundingClientRect().top - top - 8);
+    });
+    expect(await between(page, docsBubble(page))).toBe(true);
+    const scrolled = await page.evaluate(() => window.scrollY);
     await chip.click();
+    await expect(docsBubble(page)).toHaveCSS("outline", OUTLINE);
+    await expect(docsBubble(page)).toHaveCSS("outline-offset", "3px");
     await expect(button(page, "Keep them out")).toBeFocused();
-    await expect
-      .poll(() =>
-        between(
-          page,
-          page.locator(".bubble", { has: button(page, "Keep them out") }),
-        ),
-      )
-      .toBe(true);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+  });
 
-    await page.keyboard.press("Enter");
-    await expect(chip).toHaveAccessibleName("Catch up: 1 open question");
+  test("each click goes to the next open question and marks it, round again", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 650 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    const chip = page.locator(".catch-up");
+
     await chip.click();
+    await expect(docsBubble(page)).toHaveCSS("outline", OUTLINE);
+    await expect(button(page, "Keep them out")).toBeFocused();
+
+    await chip.click();
+    await expect(fridayBubble(page)).toHaveCSS("outline", OUTLINE);
+    await expect(docsBubble(page)).toHaveCSS("outline-style", "none");
+    await expect(button(page, "Keep here, 11:00 your time")).toBeFocused();
+    await expect.poll(() => between(page, fridayBubble(page))).toBe(true);
+
+    await chip.click();
+    await expect(docsBubble(page)).toHaveCSS("outline", OUTLINE);
+    await expect(fridayBubble(page)).toHaveCSS("outline-style", "none");
+    await expect.poll(() => between(page, docsBubble(page))).toBe(true);
+  });
+
+  test("at 360px, from the top of the page, it brings the question under the header", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    await page.locator(".catch-up").click();
+    await expect(docsBubble(page)).toHaveCSS("outline", OUTLINE);
+    await expect.poll(() => between(page, docsBubble(page))).toBe(true);
+    const [header, bubble] = await Promise.all([
+      page.locator(".terms-header").boundingBox(),
+      docsBubble(page).boundingBox(),
+    ]);
+    // Just under the header: 16px of room, as for new messages.
+    expect(
+      Math.round((bubble?.y ?? 0) - (header?.y ?? 0) - (header?.height ?? 0)),
+    ).toBe(16);
+  });
+
+  test("the mark goes when its question is answered; then only one is left", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    const chip = page.locator(".catch-up");
+    await chip.click();
+    await page.keyboard.press("Enter");
+    await expect(docsBubble(page)).toHaveCSS("outline-style", "none");
+    await expect(chip).toHaveAccessibleName("Catch up: 1 open question");
+
+    await chip.click();
+    await expect(fridayBubble(page)).toHaveCSS("outline", OUTLINE);
+    await chip.click();
+    await expect(fridayBubble(page)).toHaveCSS("outline", OUTLINE);
     await expect(button(page, "Keep here, 11:00 your time")).toBeFocused();
     await page.keyboard.press("Enter");
+    await expect(fridayBubble(page)).toHaveCSS("outline-style", "none");
     await expect(chip).toHaveCount(0);
+  });
+
+  test("answering the other question keeps the mark", async ({ page }) => {
+    await openTerms(page);
+    await page.locator(".catch-up").click();
+    await button(page, "Keep here, 15:00 your time").click();
+    await expect(docsBubble(page)).toHaveCSS("outline", OUTLINE);
+  });
+
+  test('"See the question" marks its question too', async ({ page }) => {
+    await openTerms(page);
+    await page.locator(".catch-up").click();
+    await line(page).click();
+    await details(page)
+      .getByRole("button", { name: "See the question" })
+      .nth(1)
+      .click();
+    await expect(fridayBubble(page)).toHaveCSS("outline", OUTLINE);
+    await expect(docsBubble(page)).toHaveCSS("outline-style", "none");
+    await expect(button(page, "Keep here, 11:00 your time")).toBeFocused();
   });
 });
 
@@ -695,9 +884,6 @@ test("at 1280×800 a sent limit and Viktor's reply come into view", async ({
 });
 
 test.describe("the line's change highlight", () => {
-  const LAVENDER = "rgb(228, 224, 242)";
-  const NONE = "rgba(0, 0, 0, 0)";
-
   test("the changed part is ink on lavender, then fades back", async ({
     page,
   }) => {
@@ -731,28 +917,27 @@ test.describe("the line's change highlight", () => {
   });
 });
 
-test.describe("the demo controls", () => {
-  test("say what they are, and Start again resets everything", async ({
+test.describe("Start again, in the problem panel", () => {
+  test("resets everything and moves focus to the job title", async ({
     page,
   }) => {
     await openTerms(page);
-    const bar = page.getByRole("region", { name: "Demo controls" });
-    await expect(bar).toContainText(
-      "Not part of the proposal. Viktor's replies to your answers are scripted.",
-    );
+    await page.locator(".catch-up").click();
     await button(page, "Put them back").click();
     await button(page, "Keep the routine instead").click();
     await box(page).fill(SENTENCE);
     await box(page).press("Enter");
     await box(page).fill("half a thought");
 
-    await button(bar, "Start again").click();
+    const panel = page.getByRole("region", { name: HEADING });
+    await button(panel, "Start again").click();
     await expect(
       page.getByRole("heading", { name: "Planning poker release notes" }),
     ).toBeFocused();
     await expect(status(page)).toHaveText("Started again.");
     await expect(page.locator(".thread .thread-button")).toHaveCount(5);
     await expect(page.locator(".thread-date")).toHaveText(["Tue 8 Dec"]);
+    await expect(page.locator(".bubble--marked")).toHaveCount(0);
     expect(await lineName(page)).toBe(
       "Terms: Fridays, 2 runs set · Asks before posting · About 150 – 300 credits a run",
     );
@@ -763,14 +948,101 @@ test.describe("the demo controls", () => {
     ).toBeVisible();
   });
 
-  test("at 1280×800 the bar is in view with the message box", async ({
+  test("its row never wraps the button, under a rule", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await openTerms(page);
+    const startAgain = button(page, "Start again");
+    await expect(startAgain).toHaveCSS("white-space", "nowrap");
+    await expect(startAgain).toHaveClass("thread-button");
+    await expect(page.locator(".panel-demo")).toHaveCSS(
+      "border-top",
+      "1px solid rgb(231, 231, 232)",
+    );
+  });
+
+  test("the job column holds no demo bar", async ({ page }) => {
+    await openTerms(page);
+    const job = page.getByRole("region", {
+      name: "Planning poker release notes",
+    });
+    await expect(
+      job.getByRole("region", { name: "Demo controls" }),
+    ).toHaveCount(0);
+    await expect(page.locator(".demo")).toHaveCount(0);
+    await expect(button(job, "Start again")).toHaveCount(0);
+  });
+});
+
+test.describe("the job's header", () => {
+  test("has a small lavender tile before the title, hidden from screen readers", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
     await openTerms(page);
-    await expect(
-      page.getByRole("region", { name: "Demo controls" }),
-    ).toBeInViewport({ ratio: 1 });
+    const tile = page.locator(".terms-header .job-tile");
+    await expect(tile).toHaveAttribute("aria-hidden", "true");
+    await expect(tile).toHaveCSS("width", "28px");
+    await expect(tile).toHaveCSS("height", "28px");
+    await expect(tile).toHaveCSS("border-radius", "8px");
+    await expect(tile).toHaveCSS("background-color", LAVENDER);
+    await expect(tile).toHaveCSS("color", VIOLET_TEXT);
+    const [tileBox, titleBox] = await Promise.all([
+      tile.boundingBox(),
+      page.locator(".terms-title").boundingBox(),
+    ]);
+    expect(
+      Math.round(
+        (titleBox?.x ?? 0) - (tileBox?.x ?? 0) - (tileBox?.width ?? 0),
+      ),
+    ).toBe(10);
+    await line(page).click();
+    await expect(details(page).locator(".job-tile")).toHaveCount(0);
+  });
+});
+
+test.describe("the opening highlight", () => {
+  const parts = (page: Page) => line(page).locator(".terms-part");
+
+  test("the whole line is ink on lavender once, then back", async ({
+    page,
+  }) => {
+    await openTerms(page);
+    await expect(parts(page)).toHaveCount(3);
+    for (const part of await parts(page).all()) {
+      await expect(part).toHaveCSS("background-color", LAVENDER);
+      await expect(part).toHaveCSS("color", "rgb(39, 39, 42)");
+    }
+    for (const part of await parts(page).all()) {
+      await expect(part).toHaveCSS("background-color", NONE, {
+        timeout: 3_000,
+      });
+    }
+    await expect(parts(page).first()).toHaveCSS("color", VIOLET_TEXT);
+    await expect(parts(page).last()).toHaveCSS("color", QUIET);
+  });
+
+  test("not after Start again", async ({ page }) => {
+    await openTerms(page);
+    await button(page, "Keep them out").click();
+    await button(page, "Start again").click();
+    await expect(line(page)).not.toHaveClass(/terms-line--opening/);
+    for (const part of await parts(page).all()) {
+      await expect(part).toHaveCSS("background-color", NONE);
+    }
+  });
+
+  test("again when the concept is switched to", async ({ page }) => {
+    await openTerms(page);
+    await page.getByRole("link", { name: /^What a run costs/ }).click();
+    await page.getByRole("link", { name: /^The terms of the job/ }).click();
+    await expect(parts(page).first()).toHaveCSS("background-color", LAVENDER);
+  });
+
+  test("not with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTerms(page);
+    for (const part of await parts(page).all()) {
+      await expect(part).toHaveCSS("background-color", NONE);
+    }
   });
 });
 
@@ -798,6 +1070,11 @@ test.describe("from the keyboard alone", () => {
     await page.keyboard.press("Escape");
     await expect(line(page)).toBeFocused();
 
+    await pressTo(page, page.locator(".catch-up"));
+    await page.keyboard.press("Enter");
+    await expect(button(page, "Keep them out")).toBeFocused();
+    await expect(page.locator("#question-docs")).toHaveClass(/bubble--marked/);
+
     await pressTo(page, button(page, "Put them back"));
     await page.keyboard.press("Enter");
     await expect(line(page)).toBeFocused();
@@ -820,7 +1097,8 @@ test.describe("from the keyboard alone", () => {
     await expect(details(page).locator(".unsettled")).toHaveCount(0);
     await page.keyboard.press("Escape");
 
-    await pressTo(page, button(page, "Start again"));
+    // Start again is in the problem panel, before the job.
+    await pressTo(page, button(page, "Start again"), "Shift+Tab");
     await page.keyboard.press("Enter");
     await expect(
       page.getByRole("heading", { name: "Planning poker release notes" }),
