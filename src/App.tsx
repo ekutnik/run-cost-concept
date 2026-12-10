@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useReducer, useRef, type RefObject } from "react";
 import { Banner } from "./components/Banner";
 import { ConceptNav } from "./components/ConceptNav";
 import { JobThread } from "./components/JobThread";
@@ -6,7 +6,8 @@ import { ProblemPanel } from "./components/ProblemPanel";
 import { TermsJob } from "./components/terms/TermsJob";
 import { PROBLEM } from "./copy";
 import { useRun } from "./run/useRun";
-import { TERMS_PROBLEM, TITLE } from "./terms/copy";
+import { TERMS_DEMO, TERMS_PROBLEM, TITLE } from "./terms/copy";
+import { initialTerms, reduce } from "./terms/state";
 import { useView, type View } from "./view";
 
 /**
@@ -46,12 +47,56 @@ function CostConcept() {
   );
 }
 
-/** Version 2: the terms of the job. */
+/**
+ * Spec v2 5.3 and 5.2: the job's header, and the terms panel when pinned,
+ * stick just under the banner, whose height changes with the page's width.
+ * Its height is `--banner-height` on the concept's main.
+ */
+function useBannerHeight(mainRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const main = mainRef.current;
+    const banner = document.querySelector(".banner");
+    if (main === null || banner === null) return;
+    const observer = new ResizeObserver(() => {
+      main.style.setProperty(
+        "--banner-height",
+        `${String(banner.getBoundingClientRect().height)}px`,
+      );
+    });
+    observer.observe(banner);
+    return () => {
+      observer.disconnect();
+    };
+  }, [mainRef]);
+}
+
+/**
+ * Version 2: the terms of the job. The panel and the job share one state:
+ * Start again is in the panel, so nothing in the job column is the demo's.
+ */
 function TermsConcept() {
+  const [state, dispatch] = useReducer(reduce, initialTerms);
+  const mainRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  useBannerHeight(mainRef);
   return (
-    <main className="layout">
-      <ProblemPanel content={TERMS_PROBLEM} />
-      <TermsJob />
+    <main ref={mainRef} className="layout">
+      <ProblemPanel content={TERMS_PROBLEM} pinned>
+        <div className="panel-demo">
+          <button
+            type="button"
+            className="thread-button"
+            onClick={() => {
+              dispatch({ type: "reset" });
+              titleRef.current?.focus();
+            }}
+          >
+            {TERMS_DEMO.startAgain}
+          </button>
+          <p className="quiet small">{TERMS_DEMO.note}</p>
+        </div>
+      </ProblemPanel>
+      <TermsJob state={state} dispatch={dispatch} titleRef={titleRef} />
     </main>
   );
 }

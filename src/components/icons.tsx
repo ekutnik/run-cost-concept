@@ -128,3 +128,20 @@ export function FileIcon() {
     </svg>
   );
 }
+
+/** Three plain lines: the job's tile. Not Viktor's icon. */
+export function JobIcon() {
+  return (
+    <svg
+      className="icon"
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    >
+      <path d="M3 4.5h10M3 8h10M3 11.5h7" />
+    </svg>
+  );
+}

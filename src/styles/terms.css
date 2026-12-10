@@ -2,12 +2,12 @@
 
 /*
  * The title and the terms line stick just under the banner while the
- * thread scrolls (TermsJob sets `top` to the banner's height). The padding
- * keeps the title off the banner once stuck.
+ * thread scrolls (the concept sets `--banner-height`). The padding keeps
+ * the title off the banner once stuck.
  */
 .terms-header {
   position: sticky;
-  top: 0;
+  top: var(--banner-height, 0);
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -15,6 +15,30 @@
   margin-top: calc(-1 * var(--space-12));
   padding-top: var(--space-12);
   background: var(--bg);
+}
+
+/* The job's tile before its title, as Viktor's header has. Not Viktor's icon. */
+.terms-title-row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--space-4) + var(--space-6));
+}
+
+.job-tile {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--space-24) + var(--space-4));
+  height: calc(var(--space-24) + var(--space-4));
+  border-radius: var(--radius-control);
+  background: var(--lavender);
+  color: var(--violet-text);
+}
+
+.job-tile .icon {
+  width: var(--space-16);
+  height: var(--space-16);
 }
 
 .terms-title {
@@ -345,21 +369,60 @@
   font-style: normal;
 }
 
-/* Terms: the demo bar is one row, Start again at its end. */
-.demo--inline {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-12);
+/*
+ * When the concept opens, the whole line is highlighted once: each part
+ * reaches into the gap beside it, so the parts read as one band. The
+ * unsettled part eases back to its own colour.
+ */
+.terms-line--opening .terms-part {
+  margin-inline: calc(-1 * var(--space-6) / 2);
+  padding-inline: calc(var(--space-6) / 2);
+  animation: terms-opening var(--ease-meter) ease-out var(--highlight-hold) both;
 }
 
-.demo--inline .demo-head {
-  flex: 1 1 16rem;
+/* One band: rounded at its two ends only. */
+.terms-line--opening .visually-hidden + .terms-part {
+  border-start-start-radius: calc(var(--space-4) / 2);
+  border-end-start-radius: calc(var(--space-4) / 2);
 }
 
-/* From 60rem, the dock and the bar stick together, as in v1. */
-@media (min-width: 60rem) {
-  .composer-area .terms-dock {
-    position: static;
+.terms-line--opening .terms-part:last-of-type {
+  border-start-end-radius: calc(var(--space-4) / 2);
+  border-end-end-radius: calc(var(--space-4) / 2);
+}
+
+@keyframes terms-opening {
+  from {
+    background: var(--lavender);
+    color: var(--ink);
   }
+
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terms-line--opening .terms-part {
+    animation: none;
+  }
+}
+
+/*
+ * The question Catch up went to (spec v2 5.7): an ink outline 3px outside
+ * the bubble, following its radius, as Viktor marks it.
+ */
+.bubble--marked {
+  outline: 1px solid var(--ink);
+  outline-offset: calc(var(--space-6) / 2);
+}
+
+/*
+ * The header and the dock reach 4px past the column, so a marked bubble's
+ * outline goes behind them with it, not beside them.
+ */
+.terms-header,
+.terms-dock {
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
 }

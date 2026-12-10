@@ -17,6 +17,7 @@ export function Question<A extends string>({
   text,
   answers,
   chosen,
+  marked,
   onAnswer,
 }: {
   readonly question: QuestionId;
@@ -25,11 +26,13 @@ export function Question<A extends string>({
   readonly answers: Readonly<Record<A, string>>;
   /** Eva's answer, once given. */
   readonly chosen: A | undefined;
+  /** Catch up or "See the question" went here last. */
+  readonly marked: boolean;
   readonly onAnswer: (answer: A) => void;
 }) {
   const choices = Object.entries(answers) as [A, string][];
   return (
-    <Bubble id={questionId(question)}>
+    <Bubble id={questionId(question)} marked={marked}>
       <p>
         <Rich text={text} />
       </p>

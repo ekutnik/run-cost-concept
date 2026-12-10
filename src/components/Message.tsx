@@ -26,14 +26,21 @@ export function UserMessage({
 /** One of Viktor's bubbles. Shown in full when it appears (see reveal.ts). */
 export function Bubble({
   id,
+  marked = false,
   children,
 }: {
   /** For a bubble other controls bring into view. */
   readonly id?: string;
+  /** The message Catch up went to: outlined (spec v2 5.7). */
+  readonly marked?: boolean;
   readonly children: ReactNode;
 }) {
   return (
-    <div className="bubble" id={id} data-reveal="">
+    <div
+      className={marked ? "bubble bubble--marked" : "bubble"}
+      id={id}
+      data-reveal=""
+    >
       {children}
     </div>
   );

@@ -47,10 +47,21 @@ export function useRevealNew(
   });
 }
 
-/** The bottom edge of the ceiling, plus the margin kept under it. */
+/**
+ * The bottom edge of the ceiling, plus the margin kept under it. A sticky
+ * ceiling counts where it sits once stuck: before the page scrolls, it may
+ * still be further down (the terms header under the panel at 360px).
+ */
 function ceilingOf(bounds: Bounds): number {
   const ceiling = document.querySelector(bounds.ceiling);
-  return (ceiling?.getBoundingClientRect().bottom ?? 0) + MARGIN;
+  if (ceiling === null) return MARGIN;
+  const box = ceiling.getBoundingClientRect();
+  const style = getComputedStyle(ceiling);
+  const bottom =
+    style.position === "sticky"
+      ? parseFloat(style.top) + box.height
+      : box.bottom;
+  return bottom + MARGIN;
 }
 
 function reveal(added: readonly Element[], bounds: Bounds) {
