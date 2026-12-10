@@ -9,7 +9,9 @@ const CHANGED = "terms-part terms-part--changed";
 /**
  * Spec v2 5.3: the terms on one line under the job's title. It opens Job
  * details. The unsettled part is the only part in colour. A part Eva just
- * changed is highlighted once: it mounts anew, so its animation runs.
+ * changed is highlighted once: it mounts anew, so its animation runs. When
+ * the concept opens, the whole line is highlighted once, to show where the
+ * proposal is; never after Start again.
  */
 export function TermsLine({
   state,
@@ -22,10 +24,13 @@ export function TermsLine({
 }) {
   const friday = answerTo(state, "friday");
   const limit = answerTo(state, "limit");
+  // Nothing has changed since the concept opened. The class goes with the
+  // first change, so a part that mounts later doesn't play it.
+  const opening = state.restarts === 0 && state.said.length === 0;
   return (
     <button
       type="button"
-      className="terms-line"
+      className={opening ? "terms-line terms-line--opening" : "terms-line"}
       aria-haspopup="dialog"
       ref={ref}
       onClick={onOpen}
